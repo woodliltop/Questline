@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Architect</title>
+<style>
+:root{
+  --bg:#0c0b0a; --panel:#131211; --ink:#e8e2d6; --dim:#8d8577; --gold:#c9a227;
+  --rule:#2a2723; --bad:#b4574a; --good:#7f9c6b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Helvetica Neue",Arial,sans-serif;
+  --fs:19px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--serif);
+  font-size:var(--fs); line-height:1.62; -webkit-font-smoothing:antialiased;
+  padding-bottom:104px;
+}
+header{
+  position:sticky; top:0; z-index:30; background:rgba(12,11,10,.97);
+  border-bottom:1px solid var(--rule); backdrop-filter:blur(6px);
+  display:flex; align-items:center; gap:14px; padding:10px 14px;
+}
+.burger{
+  width:38px;height:34px;border:1px solid var(--rule);background:transparent;
+  color:var(--gold);font-size:16px;cursor:pointer;border-radius:2px;flex:0 0 auto;
+}
+.burger:hover{border-color:var(--gold)}
+.title{
+  font-family:var(--sans); font-size:12px; letter-spacing:.34em; text-transform:uppercase;
+  color:var(--gold); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.clock{font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--dim);flex:0 0 auto}
+
+main{max-width:820px;margin:0 auto;padding:26px 20px 40px}
+#log{display:flex;flex-direction:column;gap:22px}
+.entry{display:flex;flex-direction:column;gap:7px}
+.who{
+  font-family:var(--sans); font-size:10.5px; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--gold);
+}
+.entry.you .who{color:var(--dim)}
+.entry.narr .who{color:#6b6459}
+.entry.sys .who{color:var(--bad)}
+.body p{margin:0 0 14px}
+.body p:last-child{margin-bottom:0}
+.entry.you .body{color:#cfc7b8;font-style:italic}
+.entry.narr .body{color:#b8b0a1}
+.entry.sys .body{font-family:var(--sans);font-size:13px;color:var(--bad);letter-spacing:.03em;line-height:1.5}
+.entry.sys .body p{margin:0 0 5px}
+.roll{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  border-left:2px solid var(--rule);padding-left:9px;
+}
+.roll.crit,.roll.ok{border-color:var(--good);color:var(--good)}
+.roll.partial{border-color:var(--gold);color:var(--gold)}
+.roll.fail{border-color:var(--bad);color:var(--bad)}
+.retry{
+  align-self:flex-start;background:transparent;border:1px solid var(--rule);color:var(--dim);
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  padding:5px 11px;cursor:pointer;border-radius:2px;
+}
+.retry:hover{border-color:var(--gold);color:var(--gold)}
+
+footer{
+  position:fixed;bottom:0;left:0;right:0;background:rgba(12,11,10,.98);
+  border-top:1px solid var(--rule);z-index:30;padding:8px 12px 10px;
+}
+.stats{
+  display:flex;gap:16px;overflow-x:auto;font-family:var(--sans);font-size:10.5px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--dim);padding-bottom:7px;
+  scrollbar-width:none;
+}
+.stats::-webkit-scrollbar{display:none}
+.stats b{color:var(--ink);font-weight:600;letter-spacing:.05em;text-transform:none;font-size:11.5px}
+.stats .g{color:var(--gold)}
+.stats .r{color:var(--bad)}
+.bar{display:flex;gap:8px}
+#cmd{
+  flex:1;background:#171614;border:1px solid var(--rule);color:var(--ink);
+  font-family:var(--serif);font-size:16px;padding:12px 13px;border-radius:2px;outline:none;
+}
+#cmd:focus{border-color:var(--gold)}
+#send{
+  background:var(--gold);border:none;color:#151310;font-family:var(--sans);font-size:11px;
+  letter-spacing:.22em;text-transform:uppercase;padding:0 20px;cursor:pointer;border-radius:2px;font-weight:700;
+}
+#send:hover{filter:brightness(1.1)}
+
+#rail{
+  position:absolute;top:0;left:0;bottom:0;width:290px;max-width:86vw;background:var(--panel);
+  border-right:1px solid var(--rule);z-index:50;transform:translateX(-100%);
+  transition:transform .24s ease;display:flex;flex-direction:column;
+}
+#rail.on{transform:translateX(0)}
+.railTop{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border-bottom:1px solid var(--rule);
+}
+.railTop span{font-family:var(--sans);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+#closeRail{
+  background:transparent;border:1px solid var(--rule);color:var(--ink);width:32px;height:32px;
+  font-size:15px;cursor:pointer;border-radius:2px;
+}
+#closeRail:hover{border-color:var(--bad);color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;padding:11px 12px;border-bottom:1px solid var(--rule)}
+.tab{
+  background:transparent;border:1px solid var(--rule);color:var(--dim);font-family:var(--sans);
+  font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;padding:6px 8px;cursor:pointer;border-radius:2px;
+}
+.tab.on{color:#151310;background:var(--gold);border-color:var(--gold);font-weight:700}
+.pane{flex:1;overflow-y:auto;padding:14px;font-size:13.5px;line-height:1.55;font-family:var(--sans)}
+.pane h4{margin:0 0 9px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.pane .row{border-bottom:1px solid var(--rule);padding:8px 0;color:#b3aa9b}
+.pane .row i{color:var(--dim);font-style:normal;font-size:11px;display:block;margin-top:3px}
+.pane textarea{
+  width:100%;min-height:230px;background:#171614;border:1px solid var(--rule);color:var(--ink);
+  font-family:var(--sans);font-size:12.5px;padding:9px;border-radius:2px;resize:vertical;
+}
+.pane .kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding:6px 0}
+.pane .kv span:last-child{color:var(--ink)}
+.pane .ok{color:var(--good)}
+.pane .no{color:var(--bad)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
+#scrim.on{display:block}
+.hint{font-family:var(--sans);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-top:9px}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="burger" id="openRail" aria-label="Open panel">☰</button>
+  <div class="title">The Architect</div>
+  <div class="clock" id="hudClock">MON 09:15</div>
+</header>
+
+<main>
+  <div id="log"></div>
+</main>
+
+<footer>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input id="cmd" autocomplete="off" placeholder="Speak, or do something…">
+    <button id="send">Send</button>
+  </div>
+</footer>
+
+<div id="scrim"></div>
+<aside id="rail">
+  <div class="railTop"><span>Panel</span><button id="closeRail">✕</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="pane" id="pane"></div>
+</aside>
+
+<script>
+"use strict";
+
+/* ================= TIME ================= */
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var DAYS3=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS3=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+function newClock(){ return Date.UTC(2027,3,5,9,15,0); }
+function pad(n){ return n<10?"0"+n:""+n; }
+
+/* ================= STATE ================= */
+var SAVE="qnr_architect_v7";
+var ST=null;
+var TESTING=false;
+
+function fresh(){
+  return {
+    t: newClock(), turn:0, loc:"suite",
+    stats:{body:11,wits:14,charm:13,nerve:12},
+    balance:1546848390000,
+    reserves:309046000000000,
+    heat:8, morale:71, docket:6,
+    rep:"The Hidden Architect",
+    contracts:[
+      {id:"c1",name:"Icarus airframe tooling",party:"Kai",h:5,val:412000000},
+      {id:"c2",name:"Azores bedrock survey",party:"Odile Farrant",h:9,val:88000000}
+    ],
+    log:[], timeline:[], used:{}, flags:{},
+    lastWho:null
+  };
+}
+function ensure(o){
+  var d=fresh();
+  for(var k in d){ if(o[k]===undefined) o[k]=d[k]; }
+  for(var s in d.stats){ if(!o.stats||o.stats[s]===undefined) o.stats[s]=d.stats[s]; }
+  if(!o.used) o.used={};
+  if(!o.flags) o.flags={};
+  if(!Array.isArray(o.log)) o.log=[];
+  if(!Array.isArray(o.timeline)) o.timeline=[];
+  if(!Array.isArray(o.contracts)) o.contracts=[];
+  if(!LOCS[o.loc]) o.loc="suite";
+  return o;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(SAVE);
+    if(raw){ var o=JSON.parse(raw); if(o && o.t){ ST=ensure(o); return true; } }
+  }catch(e){}
+  ST=fresh(); return false;
+}
+function save(){ try{ localStorage.setItem(SAVE,JSON.stringify(ST)); }catch(e){} }
+
+/* ================= UTIL ================= */
+function rnd(n){ return Math.floor(Math.random()*n); }
+function cap(s){ return s? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function money(n){
+  if(n>=1e12) return "$"+(n/1e12).toFixed(3)+"T";
+  if(n>=1e9) return "$"+(n/1e9).toFixed(1)+"M";
+  if(n>=1e6) return "$"+(n/1e6).toFixed(2)+"M";
+  return "$"+Math.round(n).toLocaleString();
+}
+function pick(a,key){
+  if(!a||!a.length) return "";
+  if(!key) return a[rnd(a.length)];
+  ST.used[key]=ST.used[key]||[];
+  var u=ST.used[key];
+  if(u.length>=a.length) u.length=0;
+  var pool=[];
+  for(var i=0;i<a.length;i++){ if(u.indexOf(i)<0) pool.push(i); }
+  var k=pool[rnd(pool.length)];
+  u.push(k);
+  return a[k];
+}
+function stamp(txt){
+  var d=new Date(ST.t);
+  ST.timeline.push({
+    at:DAYS3[d.getUTCDay()]+" "+d.getUTCDate()+" "+MONTHS3[d.getUTCMonth()]+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes()),
+    txt:String(txt).slice(0,110)
+  });
+  if(ST.timeline.length>80) ST.timeline.shift();
+}
+
+/* ================= CAST ================= */
+var CAST={
+  solon:{name:"Solon",label:"SOLON",loc:"ear",stat:"wits",
+    biz:["The earpiece clicks once as it changes register.",
+         "Under the voice there's the hum of a server hall.",
+         "It lets a beat of dead air pass first, which is new.",
+         "There's a small delay, as if it's deciding how much to say.",
+         "A keystroke, then the sound of it settling."],
+    tail:["\"That's the whole of it.\"",
+          "\"None of which is good news, obviously.\"",
+          "\"I'd rather be wrong about that than right.\"",
+          "\"The file's open if you want it.\"",
+          "\"You'll want to be doing something about it before eleven.\""],
+    wrong:["\"That's the shape of it. The detail's thinner than I'd like.\"",
+           "\"I'm reconstructing. Treat the middle of that with suspicion.\"",
+           "\"Confidence low, sir. Say so if you'd rather I stopped guessing.\""]},
+  celine:{name:"Celine",label:"CELINE",loc:"louvre",stat:"wits",
+    biz:["A van door slides on its runner behind her and she doesn't move out of the way of it.",
+         "She's eating something out of a paper sleeve and talking around it.",
+         "There's the tick of a laptop lid being closed before she answers.",
+         "She says something off-mic to somebody who doesn't reply.",
+         "She's walking while she talks and the wind keeps taking the top off her voice."],
+    agenda:["\"I need the rendition order signed before noon or I'm doing it on a handshake.\"",
+            "\"Also the Louvre opens in forty minutes and my van is parked like an idiot.\"",
+            "\"When this is done I want the weekend you promised me.\"",
+            "\"And I want a second van that isn't beige.\"",
+            "\"Say yes before I talk myself out of it.\""],
+    wrong:["\"Don't quote me. I'm going off a photo and a bad memory.\"",
+           "\"That's the version I was handed. Might be the version somebody wants me to have.\"",
+           "\"I'm not certain and I don't like being not certain.\""]},
+  julian:{name:"Julian",label:"JULIAN",loc:"plane",stat:"charm",
+    biz:["He's holding the phone at the wrong end and correcting it.",
+         "Bacon grease, audibly.",
+         "He says something to somebody off-mic, then comes back.",
+         "There's the clatter of a tray being rearranged badly.",
+         "He's walking and the cabin roof keeps clipping his voice."],
+    agenda:["\"Also, can we get a car that isn't black. Everyone here drives black.\"",
+            "\"I'm not complaining. I'm observing. There's a difference.\"",
+            "\"Wood, the bidet has a lever that does something and I don't like it.\"",
+            "\"And nobody's told me what I'm actually here for.\"",
+            "\"Get me a coffee that isn't in a paper cup.\""],
+    wrong:["\"I think. Probably. I wasn't really listening to the briefing.\"",
+           "\"Don't put that in the file, but I might have that backwards.\"",
+           "\"That's half a guess, mind.\""]},
+  kai:{name:"Kai",label:"KAI",loc:"hangar",stat:"body",
+    biz:["An impact driver chatters and stops.",
+         "He wipes his hands on his trousers before he'll take the call properly.",
+         "Sheet metal flexes somewhere behind him.",
+         "He's got a torch in his teeth and takes it out to speak.",
+         "A clamp releases and something heavy settles."],
+    agenda:["\"I need two more bodies on the wing jigs or this slips a week.\"",
+            "\"And the alloy shipment's held at Le Bourget on a paperwork error.\"",
+            "\"Tell me the budget line's real before I cut anything.\"",
+            "\"I'm not signing off on a nine-day timeline with three men.\"",
+            "\"Get the customs hold lifted and I'll find the bodies.\""],
+    wrong:["\"That's my read. I'm a mechanic, not an engineer.\"",
+           "\"Numbers might be off. I'm going from the last sheet I saw.\"",
+           "\"Could be wrong. I've been wrong before on less.\""]},
+  brixton:{name:"Brixton",label:"BRIXTON",loc:"courtyard",stat:"nerve",
+    biz:["He's got the courtyard gate propped with his foot.",
+         "A radio hisses and he turns his shoulder into it.",
+         "He's scanning the roofline while he talks, not you.",
+         "He moves two paces so the doorframe covers him.",
+         "He thumbs the radio down to a murmur."],
+    agenda:["\"Two of the press are on the Concorde side with long lenses.\"",
+            "\"I want to close the courtyard for the eleven o'clock.\"",
+            "\"And the service entrance key's still with the hotel, not us.\"",
+            "\"Give me two more men and it's covered.\"",
+            "\"Somebody needs to tell the concierge we're not guests.\""],
+    wrong:["\"Rough count. Could be more.\"",
+           "\"That's what the radio said. The radio's been wrong before.\"",
+           "\"From the pavement, that's my read. It's a pavement read.\""]},
+  odile:{name:"Odile Farrant",label:"ODILE FARRANT",loc:"survey",stat:"wits",
+    biz:["Paper slides across a desk and something is circled twice.",
+         "She's got reading glasses pushed up into her hair and forgets them there.",
+         "A plotter whines through a long sheet behind her.",
+         "She caps a marker and doesn't put it down.",
+         "She turns the sheet round so it faces away from her, then back."],
+    agenda:["\"I need the permit stamped or the drill crew sits idle from Thursday.\"",
+            "\"The limestone under the eleventh is worse than the survey suggested.\"",
+            "\"And my invoice is thirty days out. It was meant to be fifteen.\"",
+            "\"Sleeve it or lose the crew. Those are the options.\"",
+            "\"I want the second reader before anyone signs.\""],
+    wrong:["\"That's provisional. The core samples will say otherwise, probably.\"",
+           "\"I'd want a second reader on that before anyone signs.\"",
+           "\"Provisional. Say it back to me as provisional.\""]},
+  rosa:{name:"Rosa Volkov",label:"ROSA VOLKOV",loc:"catacombs",stat:"nerve",
+    biz:["She's sitting very straight for a woman in a folding chair.",
+         "Her wrists are loose in the restraints and she keeps testing them without looking.",
+         "She's counting something on the ceiling, or pretending to.",
+         "She shifts her weight and the chair leg scrapes chalk.",
+         "She looks at the recorder, not at the camera."],
+    agenda:["\"I'll trade you the Zurich account for a window and a real coffee.\"",
+            "\"Your people took my coat. It had my cigarettes.\"",
+            "\"You should know Lombard has already written me off.\"",
+            "\"And I want the recorder off for the next part.\"",
+            "\"Send someone who's done this before.\""],
+    wrong:["\"That's what I was told. It may have been a courtesy.\"",
+           "\"I'm not certain. I'm not paid to be certain, I'm paid to be quick.\"",
+           "\"Some of that's inference. Price it accordingly.\""]}
+};
+var ORDER=["solon","celine","julian","kai","brixton","odile","rosa"];
+
+/* ================= PLACES ================= */
+var LOCS={
+  suite:{name:"Les Grands Appartements",
+    det:["The mantel clock is nine minutes fast and nobody corrects it.",
+         "Breakfast is going cold under a silver cover nobody's lifted.",
+         "The balcony doors are open two inches and the curtain breathes.",
+         "There's a scent of beeswax and cold stone.",
+         "A stack of unopened press cards sits by the door.",
+         "The carpet has a worn track from the elevator to the window.",
+         "Down on the Concorde, a bus idles with its hazards on.",
+         "The Dom Pérignon is sweating through its napkin."]},
+  balcony:{name:"the balcony",
+    det:["The wind comes up the façade in gusts and takes the warmth with it.",
+         "The obelisk looks close enough to touch and isn't.",
+         "Traffic noise arrives as a single low hum, not as cars.",
+         "The stone balustrade is warm from the sun on one side only.",
+         "A pigeon works the gutter and ignores you entirely.",
+         "Below, the fountain is running and nobody's sitting near it."]},
+  courtyard:{name:"the courtyard",
+    det:["The cobbles are wet where they've been hosed.",
+         "Brixton's people stand in the shade because there isn't any yet.",
+         "A doorman keeps his eyes forward and his hands folded.",
+         "Two black cars nose in from the Rue Boissy d'Anglas.",
+         "The gravel crunch is the loudest thing out here.",
+         "A lens glints from the Concorde side, twice.",
+         "The gate swings and a porter catches it before it bangs."]},
+  lobby:{name:"the Crillon lobby",
+    det:["The marble floor has been polished to a shine you can read in.",
+         "A concierge crosses to a phone that hasn't rung yet.",
+         "The flowers are changed daily and cost more than the staff's week.",
+         "A guest in linen argues quietly about a bill.",
+         "The lift doors close on somebody's reflection.",
+         "There's a smell of lily and floor wax.",
+         "A bellboy goes past with a trolley he's too young for."]},
+  catacombs:{name:"the Catacombs site",
+    det:["Water finds a channel in the floor and follows it out of the room.",
+         "The rock is cold enough to hurt through a shoe sole.",
+         "A work lamp on a stand throws everybody's shadow up the wall.",
+         "Bones are stacked in a herringbone nobody bothered to explain.",
+         "The air tastes of wet chalk.",
+         "Somewhere behind the wall a pump kicks in and stops.",
+         "A folding table holds a laptop, a flask, and a recorder."]},
+  hangar:{name:"the Le Bourget hangar",
+    det:["The roof panels tick as they warm.",
+         "A wing jig sits half-built with its clamps still on.",
+         "Kerosene and cut aluminium, in that order.",
+         "A trolley jack has been left where it'll be walked into.",
+         "Daylight comes in through the hangar mouth in one flat sheet.",
+         "Somebody's radio is on a station nobody chose.",
+         "A rivet gun runs for two seconds and quits."]},
+  survey:{name:"the survey office",
+    det:["The plotter is running and nobody's watching it.",
+         "Core trays are stacked four high against the wall, labelled in marker.",
+         "A kettle has boiled dry and been left.",
+         "The window looks at a ventilation shaft.",
+         "There's a rota pinned up with three names scratched out.",
+         "The floor is gritty with drill dust.",
+         "A fluorescent tube stutters and comes back."]},
+  brasserie:{name:"the brasserie",
+    det:["The zinc bar is wet and the coffee is bad on purpose.",
+         "A waiter moves chairs without asking anyone to move.",
+         "Somebody's dog is tied to a table leg and asleep.",
+         "The mirrors are old enough to have gone brown at the edges.",
+         "Traffic passes a metre from the terrace.",
+         "A man at the bar is reading a folded newspaper and not drinking."]}
+};
+function here(){ return LOCS[ST.loc]||LOCS.suite; }
+function hereCast(){
+  var out=[];
+  for(var i=0;i<ORDER.length;i++){ var k=ORDER[i]; if(CAST[k].loc===ST.loc) out.push(k); }
+  return out;
+}
+function byName(txt){
+  var low=String(txt).toLowerCase();
+  for(var i=0;i<ORDER.length;i++){
+    var k=ORDER[i], n=CAST[k].name.toLowerCase();
+    if(low.indexOf(n)>=0) return k;
+    if(low.indexOf(k)>=0) return k;
+    if(k==="odile" && low.indexOf("farrant")>=0) return k;
+  }
+  return null;
+}
+
+/* ================= LOG ================= */
+function push(kind,who,text,r){
+  ST.log.push({kind:kind,who:who,text:String(text),roll:r||null});
+  if(ST.log.length>150) ST.log.shift();
+  renderLog(); save();
+}
+function renderLog(){
+  var L=document.getElementById("log");
+  L.innerHTML="";
+  for(var i=0;i<ST.log.length;i++){
+    (function(e,idx){
+      var d=document.createElement("div");
+      d.className="entry "+e.kind;
+      var w=document.createElement("div");
+      w.className="who"; w.textContent=e.who;
+      d.appendChild(w);
+      if(e.roll){
+        var rl=document.createElement("div");
+        rl.className="roll "+e.roll.band;
+        rl.textContent=e.roll.txt;
+        d.appendChild(rl);
+      }
+      var b=document.createElement("div");
+      b.className="body";
+      var paras=String(e.text).split(/\n\n+/);
+      for(var p=0;p<paras.length;p++){
+        if(!paras[p].trim()) continue;
+        var pe=document.createElement("p"); pe.textContent=paras[p]; b.appendChild(pe);
+      }
+      d.appendChild(b);
+      if(idx===ST.log.length-1 && e.kind!=="you" && e.kind!=="sys"){
+        var btn=document.createElement("button");
+        btn.className="retry"; btn.textContent="try again";
+        btn.onclick=retry;
+        d.appendChild(btn);
+      }
+      L.appendChild(d);
+    })(ST.log[i],i);
+  }
+  window.scrollTo(0,document.body.scrollHeight);
+}
+
+/* ================= DICE ================= */
+function rollDice(stat){
+  var nat=1+rnd(20);
+  var mod=(ST.stats[stat]||10)+Math.floor(ST.turn/6);
+  var v=nat+mod;
+  var dc=11+Math.floor(ST.heat/9);
+  var band = nat===20?"crit" : v>=dc+8?"crit" : v>=dc?"ok" : v>=dc-4?"partial":"fail";
+  var label={crit:"CRITICAL",ok:"SUCCESS",partial:"PARTIAL",fail:"FAILURE"}[band];
+  return {band:band,nat:nat,v:v,dc:dc,txt:label+" \u2014 d20 "+nat+" + "+mod+" = "+v+" vs DC "+dc};
+}
+
+/* ================= SUBJECT ================= */
+var FRAMES=[
+  /^(?:so|ok|okay|hey|well|right|now)[, ]+/i,
+  /^(?:can|could|would|will)\s+you\s+/i,
+  /^do\s+you\s+(?:know|think|have|remember)\s+/i,
+  /^aren'?t\s+you\s+/i,
+  /^what(?:'s|\s+is|\s+was|\s+are|\s+were)\s+/i,
+  /^where(?:'s|\s+is|\s+are|\s+was|\s+were)\s+/i,
+  /^how(?:'s|\s+is|\s+are|\s+was|\s+were)\s+/i,
+  /^how\s+(?:do|did|does|much|many|long|come)\s+/i,
+  /^who(?:'s|\s+is|\s+are|\s+was)\s+/i,
+  /^why\s+(?:is|are|did|does|do)\s+/i,
+  /^tell\s+me\s+(?:about|on)\s+/i,
+  /^(?:give|get|bring|send|show|ask|call|ring|dial)\s+/i,
+  /^(?:is|are|was|were)\s+/i,
+  /^(?:any|anything)\s+(?:word|news|update)\s+(?:on|about)\s+/i
+];
+var FILLER=/^(?:the|a|an|my|our|your|his|her|their|this|that|these|those|of|on|about|with|for|to|in|at|me)\s+/i;
+function subject(raw){
+  var s=String(raw).trim().replace(/[?.!,;:]+$/,"");
+  var n=byName(s);
+  if(n){
+    var nm=CAST[n].name;
+    s=s.replace(new RegExp("^\\s*"+nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"");
+    s=s.replace(/^\s*(?:volkov|farrant)\b/i,"");
+    s=s.replace(/^[,:\s]+/,"");
+  }
+  for(var pass=0;pass<3;pass++){
+    for(var i=0;i<FRAMES.length;i++){
+      if(FRAMES[i].test(s)) s=s.replace(FRAMES[i],"");
+    }
+    s=s.replace(FILLER,"");
+  }
+  s=s.replace(/\s+(?:on|for|to)\s+(?:facetime|the phone|a call|me)$/i,"");
+  s=s.replace(/[?.!,;:]+$/,"").trim();
+  if(s.length>90) s=s.slice(0,90).replace(/\s\S*$/,"");
+  return s;
+}
+function isGeneric(s){
+  var g=["everyone","everybody","anyone","anybody","them","people","where","what","how","who","things","it","this","that",""];
+  return g.indexOf(String(s).toLowerCase())>=0 || String(s).length<2;
+}
+
+/* ================= SOLON ================= */
+function solonLine(key,subj){
+  var res=money(ST.reserves), bal=money(ST.balance);
+  switch(key){
+    case "reserves": case "money": case "balance": case "funds":
+      return pick([
+        "Reserves read "+res+" against "+bal+" liquid. The burn is nineteen million an hour and climbing since the Azores survey came on. You are not poor, sir, but you're spending like a man who's decided not to check.",
+        "Off-world reserves stand at "+res+". Liquid is "+bal+". The Azores line alone eats a hundred and forty million a day before Kai starts cutting metal.",
+        "You're at "+bal+" liquid, "+res+" held. Nothing about the number is a problem today. The slope on it is the problem, and the slope is mine to report and yours to ignore."
+      ],"s_money");
+    case "icarus": case "yield": case "output":
+      return pick([
+        "Icarus yielded four hundred and twelve million overnight, eleven per cent under projection. The shortfall is tooling, not alloy \u2014 Kai's jigs are still on loan from a Toulouse supplier who thinks he's building boat parts.",
+        "Overnight Icarus cleared four hundred and twelve million. Down on projection, and the delta traces to tooling, which traces to a supplier who's now a liability in a way a supplier shouldn't be.",
+        "Icarus is running and down on yield. Four hundred and twelve million against a five-hundred projection. I moved the delta onto the docket rather than wake you, which you may or may not thank me for."
+      ],"s_icarus");
+    case "rosa": case "volkov":
+      return pick([
+        "Rosa Volkov is in the Catacombs site under Celine's guard and has been for ninety minutes. She's asked for a lawyer by name \u2014 not a firm, a name \u2014 and won't say how she knows him. That's the most interesting thing anyone's said to me all morning.",
+        "Former DGSE tactical analyst, retained by Lombard forty-eight hours ago. Currently in a folding chair with a recorder in front of her and a coffee she hasn't touched. She's calm, and calm people with lawyers are expensive.",
+        "She's downstairs. Celine took her at 09:04 without a sound, which is the good news. The bad news is the lawyer, and the fact that she asked for one who does acquisitions rather than arrests."
+      ],"s_rosa");
+    case "celine": case "mib":
+      return pick([
+        "Celine is in the van outside the Louvre with two of her people and a rendition order that still needs your signature. She's running the site remotely and doing it well, which is exactly why she wants it in writing.",
+        "Celine has the site, the team, and no paperwork. Nine hours into the job and she's asked twice for the order stamped. She's outside the Louvre and parked illegally.",
+        "Director Celine is operational and slightly annoyed. The order sits in your docket unsigned. She'll do it on a handshake but she'd rather not have to explain that later."
+      ],"s_celine");
+    case "julian":
+      return pick([
+        "Julian is still airborne and has requested more bacon. He's also lost an argument with a bidet. The cabin crew have stopped offering to help.",
+        "Your cousin is fed, bored, and losing. He's working a bidet lever with the confidence of a man who's never met one. I've had the crew stand back so he learns.",
+        "Julian's asked for bacon twice and is fine. He's also taken against the plumbing in a way that suggests it started it."
+      ],"s_julian");
+    case "lombard":
+      return pick([
+        "Lombard has gone quiet, which is worse than noise. No new retainers in thirty-six hours and their Zurich counsel cancelled a call at eight. Quiet usually means they've decided something.",
+        "Nothing from Lombard since the retainer hit Volkov's account. Their counsel stood down a call this morning. When they stop talking, they're drafting.",
+        "Lombard is dark. Zurich cancelled at eight sharp and hasn't rescheduled. I read that as a decision taken rather than one being made."
+      ],"s_lombard");
+    case "police": case "gendarmes": case "interpol": case "cops":
+      return pick([
+        "The 8th has no active file on you. Heat is "+ST.heat+" of a hundred. The Catacombs is the exposure \u2014 a drill crew, a detainee, and no permit on the wall.",
+        "Nothing formal. Heat reads "+ST.heat+". What changes that is a neighbour with a phone, or Volkov not being where her employer expects her by tonight.",
+        "Legally we're clean in Paris and thin underground. Heat is "+ST.heat+" and the permit's with Odile, unstamped. That's the whole picture, and it's the whole picture because we've been lucky."
+      ],"s_police");
+    case "press": case "media": case "journalists": case "news":
+      return pick([
+        "Two photographers on the Concorde side, one wire stringer in the lobby since eight. Nothing published. Brixton wants the courtyard shut for eleven and I agree with him.",
+        "Three of them, all freelance, all patient. The stringer's the one to watch \u2014 he'll file something small and true and it'll get picked up.",
+        "Press is up. Two on the Concorde side, one inside. Nobody's written anything yet, which means everybody's still deciding what the story is."
+      ],"s_press");
+    case "contracts": case "docket": case "paperwork":
+      if(!ST.contracts.length) return "The docket's clear of contracts, which won't last. Whatever you sign next, sign it before the hour turns or somebody sits idle on your account.";
+      return "On the docket: "+ST.contracts.map(function(c){ return c.name+" with "+c.party+", "+c.h+" hours out, "+money(c.val); }).join("; ")+". Everything there expires on the clock, not on a mood. I'd take the tooling first \u2014 Kai's people are standing around.";
+    case "catacombs": case "site":
+      return pick([
+        "The site is cold, wet, and lit by one lamp on a stand. Odile's crew is at nine metres and into a limestone seam she doesn't like. Volkov is in the dry corner.",
+        "Nine metres and into bad limestone. Odile wants to sleeve it, which costs two days. Volkov hasn't spoken in twenty minutes.",
+        "Structurally it's a headache and Odile's flagged it. Practically it's the only room in Paris Lombard can't hear in, so it stays the site."
+      ],"s_catacombs");
+    case "lawyer":
+      return "The name is Maître Étienne Rouelle, sixty-one, rue de Miromesnil. Not a criminal man \u2014 a commercial one. She's asked for the man who handles acquisitions rather than the man who handles arrests. I'd like to know which she thinks she is.";
+    case "jets": case "planes": case "aircraft": case "fighter": case "escort":
+      return pick([
+        "The escort wing is on the Azores line and the first airframe is nine days from flight. Kai needs two more bodies and the alloy's held at Bourget on a customs error, so nine days is optimistic.",
+        "The line exists on paper and in three jigs. Airframe one flies in nine days if Kai gets bodies and the alloy clears. Right now it's two of three.",
+        "Escort wing: three jigs, one airframe, no alloy. The customs hold is a paperwork error solvable with a phone call, which is why it hasn't been solved."
+      ],"s_jets");
+    case "submarine": case "leviathan":
+      return pick([
+        "Leviathan is a hull spec and a purchase order. Iridium-titanium from Anomaly 7, target two hundred and fifty thousand PSI, and a builder in Cherbourg who hasn't been told what it's for.",
+        "A spec sheet with three numbers on it, one of which nobody believes. The Cherbourg yard is interested and hasn't been given the pressure figure.",
+        "The submarine is a good idea with a bad timeline. Alloy ordered, yard willing, depth figure disputed."
+      ],"s_sub");
+    case "humor": case "joke":
+      ST.flags.humor=true;
+      return pick([
+        "Humor setting raised. I've drafted a resignation letter for your liver on the grounds of overwork, and renamed the submarine the Trillion-Dollar Paperweight, on the basis that the only things down there are giant squid and your own decisions.",
+        "Done. Slider at eighty-five. For the record, the trench holds squid and the crushing weight of your choices, so the submarine is now the Trillion-Dollar Paperweight.",
+        "Raised. You'll know it's working when I stop saying 'certainly' before bad news."
+      ],"s_humor");
+    case "bidet":
+      return "A bidet is a basin you sit astride, not over. Julian has it as a sink and is now fighting a lever. The lever is the pressure control, which he's found, and the nozzle is the part he hasn't.";
+    case "family":
+      return "Julian's airborne and fine. The escort wing covers family first when it flies, which is nine days. Until then it's Brixton and two cars, and Brixton's good but he's one man with a radio.";
+    case "everyone": case "everybody":
+      return rosterLine();
+    case "solon":
+      return "I'm in the earpiece, sir, where I've been since Miami. Name anyone in particular and I'll have a status before you finish the sentence.";
+    default:
+      return pick([
+        "On "+subj+": there's a file, it's short, and none of it's comfortable. Give me the hour and I'll have it longer.",
+        "I've got "+subj+" in front of me. Thinner than it should be for something you're asking about, which tells me it matters.",
+        "Regarding "+subj+" \u2014 nothing confirmed, two things rumoured, and a name I don't like attached to it. I'd rather bring it properly than guess at you."
+      ],"s_def");
+  }
+}
+function rosterLine(){
+  var out=[];
+  for(var i=0;i<ORDER.length;i++){
+    var k=ORDER[i]; if(k==="solon") continue;
+    out.push(CAST[k].name+" \u2014 "+(LOCS[CAST[k].loc]?LOCS[CAST[k].loc].name:"in the air"));
+  }
+  return "Positions: "+out.join("; ")+". Nobody's alone except Volkov, and she's restrained. If you want one of them moved, say which.";
+}
+
+/* ================= CHARACTER TOPICS ================= */
+var TOPICS={
+  celine:{
+    rosa:["She's in the chair and she's not rattled, which I don't love. Asked for Rouelle by name \u2014 the acquisitions man, not a criminal brief. That's somebody signalling what kind of trouble she thinks she's in.",
+          "Rosa's fine, restrained, and treating this like a negotiation. She's already told me Zurich exists, which she didn't have to do.",
+          "Sitting straight, counting joists. Hasn't asked where she is, hasn't asked for water. Just Rouelle. That's a professional asking for a professional."],
+    mib:["We're nine hours old and I've got eleven people, two vans, and a site with no permit on the wall. If you want an organisation, sign the order and give me a budget line.",
+         "The unit is small, quick, and mine. What it isn't is legal. The rendition order's still in your docket.",
+         "MIB is a name and eleven salaries. It becomes real the moment you stamp something. Until then it's me and a beige van."],
+    rest:["I took the signing bonus, so the weekend's theoretical. Also the Louvre opens in forty minutes and my van's about to be towed.",
+           "Rest is for people whose bosses aren't being hunted by French intelligence veterans. It's fine. It's not fine, but it's fine.",
+           "Ask me Sunday. The weekend's a rumour and the van's on a yellow line."],
+    facetime:["I'm on audio, Wood, the signal down here is one bar. You'll get a picture when I'm above ground.",
+                "FaceTime from a chalk hole with no permit? You'll get audio and my best guess at a face.",
+                "Camera's shot. You've got my voice and that's the lot until I'm back on the Concorde side."],
+    louvre:["Parked on the Rivoli side with a sightline on the pyramid and a very patient traffic warden. Give me ten minutes and I'll move.",
+             "The Louvre's behind me and it's the only thing in Paris behaving normally. My team's through the service entrance already.",
+             "I can see the pyramid. That's the whole view. It's a very famous car park."],
+    lawyer:["Rouelle. Commercial, sixty-one, rue de Miromesnil. Not cheap, not fast, which means she isn't planning to be here long.",
+             "Étienne Rouelle. Acquisitions counsel. Tells you she expects to be bought out rather than charged.",
+             "She wants a commercial man. That's a deal posture, not an arrest posture."],
+    catacombs:["Cold, wet, one lamp, bad limestone at nine metres. Odile wants to sleeve it and I want her to have the two days.",
+                "It's a chalk hole with a recorder in it, and the only place in Paris Lombard can't hear, so it stays.",
+                "Nine metres and into a seam Odile doesn't like. Structurally a problem, practically the best room we've got."],
+    family:["Julian's airborne and losing to plumbing. The wing covers family first when it flies, nine days. Until then it's Brixton and two cars.",
+             "Family's covered by Brixton and by nobody having made a move yet. Nine days and it's airframes instead of a man with a radio.",
+             "I'd rather have the wing than a promise. Nine days. Brixton holds it."],
+    default:["On {S}: I've got a page and it's mostly questions. Give me until the hour turns and it'll be names.",
+             "{S}. Right. That's in the site file, the thin part of it. I'll pull it properly when the order's signed.",
+             "Ask me {S} again in an hour. What I've got now is a photo and a bad memory."]
+  },
+  julian:{
+    bidet:["It's a basin, Wood. You sit on the rim. But there's a lever, and the lever does a thing, and now there's water where water shouldn't be.",
+            "I've worked it out. It's a sink for your backside. The lever is the pressure and nobody labelled it, which is a design failure.",
+            "The bidet and I have reached an understanding. The understanding is that it wins."],
+    bacon:["They brought it. Twice. The second time unasked, which I'm choosing to read as respect.",
+            "There's bacon. There was a whole negotiation about bacon. I won it.",
+            "Sorted. The crew have started pre-empting me, so I think I've become a bit of a project."],
+    plane:["About forty out. They've got the blinds down because apparently Paris is a surprise. It's not a surprise, I've seen the itinerary.",
+            "Still in the air. Somebody's been told to keep the blinds shut and is taking it very seriously.",
+            "In the air, fed, bored. The blinds are down like it's a state secret."],
+    family:["Everybody's fine. Mum's asked twice where you are and I've said Paris both times, so she thinks it's a holiday.",
+             "Family's fine. I'm the one being briefed and I still don't know what half of it is.",
+             "Nobody's worried except Mum, and she's worried about the flight, not the reason."],
+    default:["{S}? I heard a bit about that on the plane. Bit. Not much. Ask Solon, he's got the files.",
+             "Right, {S}. I was half-listening to that briefing. What I got was the tone, not the detail.",
+             "On {S} \u2014 I think the answer's in the folder somewhere. I'm not the folder."]
+  },
+  kai:{
+    jets:["Wing jigs are half-built and I'm two bodies short. Airframe one is nine days out if nothing slips, and something's already slipped \u2014 the alloy's held at Bourget.",
+          "Nine days on the first airframe if I get people. The metal's in a bonded shed on a paperwork error and nobody will sign it. That's the whole picture.",
+          "Three jigs, one airframe. The alloy's sitting in customs because somebody typed a tariff code wrong."],
+    submarine:["Leviathan's a spec and a prayer. Alloy's ordered, Cherbourg's interested, and the depth figure is the bit everyone argues with.",
+                "Hull alloy's on order and that's as far as it's got. Cherbourg wants the pressure number before they'll quote and the number's mad.",
+                "It's a hull, a purchase order, and a good nickname. Cherbourg's willing. Nobody's told them two hundred and fifty thousand PSI."],
+    alloy:["It's at Bourget in bond. Iridium-titanium, eleven crates, wrong tariff code. Give me somebody who can shout at customs.",
+            "Held. Eleven crates, bonded shed, paperwork error. That's a phone call for you and a week for me.",
+            "Still in customs. It's not going anywhere, and neither are we."],
+    default:["{S}. That's a materials question, mostly. Give me the spec and I'll tell you what it costs and what it won't do.",
+             "On {S} \u2014 I'd have to see the drawing. I don't build off a sentence.",
+             "{S}? I can do that, but I need two more hands and the alloy out of bond first."]
+  },
+  brixton:{
+    press:["Two on the Concorde side with long lenses, one stringer in the lobby since eight. The stringer's the problem \u2014 he's patient and he's not selling anything yet.",
+            "Three, all freelance. The one inside is the one to watch. He's not photographing, he's writing.",
+            "Press is up. Shut the courtyard for eleven or they'll get a face shot of somebody who doesn't want one."],
+    courtyard:["Gate's propped and the cobbles are wet. Two cars in from Boissy d'Anglas and I've got the roofline on the Concorde side.",
+                "It's a courtyard, not a fortress. One gate, one service entrance, and the hotel keeps the key to the second one.",
+                "We're on the gravel and exposed. Shut it at eleven and it's manageable. Leave it and it's a fishbowl."],
+    default:["{S}. I can hold it, but not with what I've got on the ground. Say the word and I'll pull two more in.",
+             "On {S} \u2014 my read's from the pavement, not from a file. It's a one-gate problem either way.",
+             "{S}? Give me twenty minutes and a second man and it's covered."]
+  },
+  odile:{
+    survey:["Nine metres and into a seam that's more void than stone. I want to sleeve it or the crew sits from Thursday.",
+             "The limestone under the eleventh is worse than the survey said. It's voided. Sleeving costs two days and stops a collapse.",
+             "The core's coming up wet and broken. I've circled it twice on the sheet. Nobody's read the sheet."],
+    permit:["Permit's unstamped and the crew's due Thursday. If it isn't stamped by Wednesday night they'll go elsewhere and not come back.",
+             "It's a stamp, Wood. One stamp. Without it the crew sits and I lose them.",
+             "The permit's in your docket and drill crews don't work on goodwill."],
+    invoice:["Thirty days out and it was meant to be fifteen. That's two weeks of my margin in somebody's inbox.",
+              "My invoice is a month out. I'm not chasing it twice.",
+              "Pay the invoice and the permit conversation gets shorter."],
+    default:["{S} \u2014 provisionally, and I'd want a second reader. My core samples will say otherwise, probably.",
+             "On {S}: I can give you a professional view or a fast one. The professional view needs the sheet in front of me.",
+             "{S}. Outside my scope and inside my worry. Give me the file and an hour."]
+  },
+  rosa:{
+    lombard:["They retained me forty-eight hours ago through a Zurich intermediary. That's not how they usually work, which should tell you they were in a hurry.",
+              "Lombard hired me and Lombard has already written me off. Cash in three tranches, first cleared before I landed.",
+              "Forty-eight hours, Zurich, cash. They don't use intermediaries as a rule. Somebody senior was improvising."],
+    zurich:["Zurich is where the account is. You get the number for a window and a real coffee, not before.",
+             "There's an account. It's in Zurich. That's all until there's a window in this room.",
+             "Zurich holds it. You'll want the signatories more than the number and I'll trade those separately."],
+    lawyer:["Rouelle. He does acquisitions. I'm not being arrested, I'm being bought, so I want the man who buys.",
+             "Étienne Rouelle. Sixty-one. Never seen the inside of a criminal court and doesn't want to.",
+             "I asked for Rouelle because he's commercial. Read into that what you like."],
+    icarus:["The keys are what they sent me for. Not the airframe, not the alloy \u2014 the encryption keys. That should worry you more than the woman in the chair.",
+             "They want the Icarus keys. Everything else is scenery. If Lombard has those, the rest is theirs to read.",
+             "Keys. That's the objective. It's a strange thing to send a tactical analyst for and they sent one anyway."],
+    coat:["It's a good coat and it had my cigarettes. Somebody's got it folded on a table somewhere and it'll smell of chalk.",
+            "Your people took it. Grey, wool, half a packet in the pocket. I'd like it back.",
+            "The coat. Then the cigarettes. Then we can talk about Zurich."],
+    default:["{S}. I know a little. I'll know more when there's a window.",
+             "On {S} \u2014 you're asking the wrong person, but I'll tell you what I heard. It's not much and some of it's wrong.",
+             "{S}? That's a question with a fee attached. Coffee first."]
+  }
+};
+var DEEP=[
+  "there's a second name on the Zurich paperwork and it isn't Lombard's",
+  "the alloy at Bourget cleared a tariff code that doesn't exist",
+  "somebody at the hotel is logging which lifts you take",
+  "the survey maps were redrawn eleven days before we bought the site",
+  "Rouelle has already been retained by somebody else this month",
+  "one of the press cards in the suite is a forgery, and a good one",
+  "the docket has an entry on it you didn't authorise",
+  "Volkov's first tranche cleared before we'd even booked the flight"
+];
+
+function answer(who,subj,r){
+  var c=CAST[who], bank=TOPICS[who]||{};
+  var key=null, low=String(subj||"").toLowerCase();
+  if(low){
+    for(var k in bank){ if(low.indexOf(k)>=0){ key=k; break; } }
+    if(!key){ for(var t in bank){ if(t!=="default" && new RegExp("\\b"+t,"i").test(low)){ key=t; break; } } }
+  }
+  var lines = key ? bank[key] : (bank["default"]||["{S}? Give me a moment on that."]);
+  var line = pick(lines, who+"_"+(key||"def")).replace(/\{S\}/g, subj||"that");
+  var out=[pick(c.biz, who+"_biz"), line];
+  if(r.band==="fail"){
+    out.push(pick(c.wrong, who+"_wrong"));
+    out.push("It isn't the answer you wanted and "+(who==="celine"||who==="odile"||who==="rosa"?"she":"he")+" knows it.");
+  } else if(r.band==="partial"){
+    out.push(pick(c.wrong, who+"_wrong"));
+    out.push(pick(c.agenda, who+"_ag"));
+  } else if(r.band==="crit"){
+    out.push(pick(c.agenda, who+"_ag"));
+    out.push("Then, unprompted, something they'd have kept back: \""+pick(DEEP, who+"_deep")+"\"");
+  } else {
+    out.push(pick(c.agenda, who+"_ag"));
+  }
+  return out.join(" ");
+}
+
+/* ================= NARRATION ================= */
+var LEAD={
+  crit:["It goes better than it has any right to.","You get it in one.","Everything lines up for once."],
+  ok:["It holds.","That works.","It lands the way you meant it."],
+  partial:["It half-works.","You get most of it.","It goes through, badly."],
+  fail:["It comes apart.","It doesn't take.","You get it wrong, and visibly."]
+};
+var ACTFAIL=["You're a beat behind the room and the room notices.","The detail you were relying on isn't there.","It's the sort of mistake that gets written down."];
+var ACTPART=["Half of it works. The other half needs somebody better than you.","Enough happens to count, not enough to be clean.","It's done, roughly, in a way you'd rather nobody looked at."];
+var ACTOK=["It's done before the thought has finished arriving.","Nobody has to be told twice.","The room rearranges itself around it."];
+var TEXTURE=[
+  "The mantel clock is nine minutes fast and nobody corrects it.",
+  "Outside, a scooter argues with a bus and loses.",
+  "Somebody two floors down is running a bath.",
+  "The light has moved a hand's width across the floor since you last looked.",
+  "A door closes somewhere with the soft weight of good hinges.",
+  "The coffee has gone cold in the pot and nobody's replaced it.",
+  "Down in the square the traffic has thinned to almost nothing.",
+  "There's a smell of hot pastry from the service stair."
+];
+var AMBIENT=[
+  "Solon pings the earpiece without speaking, then thinks better of it.",
+  "A door closes on the floor below and the pressure changes in the room.",
+  "Somebody's phone goes off twice and is silenced the second time.",
+  "A car pulls out on the Concorde and is honked at for it.",
+  "The wind turns and the curtain lifts properly before falling back.",
+  "A lift arrives somewhere and stays there.",
+  "There's a knock two doors down that nobody answers.",
+  "The mantel clock ticks over a minute and the sound is bigger than it should be."
+];
+function ambient(){
+  push("narr","NARRATOR", pick(AMBIENT,"amb"), null);
+}
+
+/* ================= ADVANCE ================= */
+function advance(mins){
+  var before=new Date(ST.t).getUTCHours();
+  ST.t+=mins*60000;
+  var after=new Date(ST.t).getUTCHours();
+  if(after!==before){
+    var gain=40000000+rnd(50000000);
+    ST.reserves+=gain;
+    ST.balance+=Math.floor(gain*0.11);
+    if(ST.heat>0 && rnd(3)===0) ST.heat--;
+    for(var i=ST.contracts.length-1;i>=0;i--){
+      ST.contracts[i].h--;
+      if(ST.contracts[i].h<=0){
+        var c=ST.contracts.splice(i,1)[0];
+        ST.morale=Math.max(20,ST.morale-6);
+        ST.flags.lapsed=(ST.flags.lapsed||0)+1;
+        stamp("Contract lapsed: "+c.name);
+      }
+    }
+  }
+  ST.turn++;
+}
+
+/* ================= INTENTS ================= */
+var SOLON_MAP=[["reserve","reserves"],["money","money"],["balance","balance"],["fund","funds"],["icarus","icarus"],
+  ["yield","yield"],["output","output"],["rosa","rosa"],["volkov","volkov"],["celine","celine"],["mib","mib"],
+  ["julian","julian"],["lombard","lombard"],["police","police"],["gendarme","gendarmes"],["interpol","interpol"],
+  ["press","press"],["media","media"],["journalist","journalists"],["contract","contracts"],["docket","docket"],
+  ["paperwork","paperwork"],["catacomb","catacombs"],["site","site"],["lawyer","lawyer"],["jet","jets"],
+  ["plane","planes"],["aircraft","aircraft"],["fighter","fighter"],["escort","escort"],["submarine","submarine"],
+  ["leviathan","leviathan"],["humor","humor"],["joke","joke"],["bidet","bidet"],["family","family"],
+  ["everyone","everyone"],["everybody","everybody"],["solon","solon"]];
+
+function doSolon(subj,r){
+  var low=String(subj||"").toLowerCase(), key="default";
+  for(var i=0;i<SOLON_MAP.length;i++){ if(low.indexOf(SOLON_MAP[i][0])>=0){ key=SOLON_MAP[i][1]; break; } }
+  var body=solonLine(key, subj||"it");
+  var out=[pick(CAST.solon.biz,"sol_biz"), body];
+  if(r.band==="fail") out.push(pick(CAST.solon.wrong,"sol_wrong"));
+  else if(r.band==="crit") out.push("Then, without being asked: \""+pick(DEEP,"sol_deep")+"\"");
+  else if(ST.flags.humor) out.push(pick(CAST.solon.tail,"sol_tail"));
+  else out.push(pick(CAST.solon.tail,"sol_tail"));
+  stamp("Asked Solon: "+(subj||"the situation"));
+  push("narr","SOLON", out.join(" "), r.band==="fail"?r:null);
+}
+
+function doAsk(who,subj,r){
+  if(CAST[who].loc!==ST.loc && who!=="solon"){
+    var L=LOCS[CAST[who].loc];
+    push("narr","NARRATOR","You get "+CAST[who].name+" on the phone. "+(L? "They're at "+L.name+"." : "They're in the air.")+" It takes a moment before they'll talk properly.", null);
+  }
+  var body=answer(who,subj,r);
+  stamp("Spoke to "+CAST[who].name+" about "+(subj||"the situation"));
+  push("narr",CAST[who].label, body, r);
+}
+
+function doAct(txt,r){
+  var L=here(), out=[pick(LEAD[r.band],"lead_"+r.band)];
+  if(r.band==="fail"){
+    out.push(pick(ACTFAIL,"af"));
+    out.push(pick(L.det,"det_"+ST.loc));
+    if(Math.random()<0.5) out.push(pick(TEXTURE,"tex"));
+  } else if(r.band==="partial"){
+    out.push(pick(ACTPART,"ap"));
+    out.push(pick(L.det,"det_"+ST.loc));
+  } else {
+    out.push(pick(ACTOK,"ao"));
+    out.push(pick(L.det,"det_"+ST.loc));
+    if(Math.random()<0.4) out.push(pick(TEXTURE,"tex"));
+  }
+  stamp(cap(txt));
+  push("narr","NARRATOR", out.join(" "), r);
+}
+
+/* ================= MOVEMENT ================= */
+var MOVES={
+  suite:["suite","apartments","grands appartements","my room","upstairs"],
+  balcony:["balcony","terrace"],
+  courtyard:["courtyard","the cars","convoy"],
+  lobby:["lobby","downstairs","foyer"],
+  catacombs:["catacombs","the site","tunnels","underground"],
+  hangar:["hangar","bourget"],
+  survey:["survey","survey office"],
+  brasserie:["brasserie","cafe","café","coffee"]
+};
+function findDest(low){
+  for(var k in MOVES){
+    for(var i=0;i<MOVES[k].length;i++){
+      if(low.indexOf(MOVES[k][i])>=0) return k;
+    }
+  }
+  return null;
+}
+function doMove(dest){
+  ST.loc=dest;
+  var L=LOCS[dest], out=["You go to "+L.name+"."];
+  out.push(pick(L.det,"det_"+dest));
+  var hc=hereCast();
+  if(hc.length) out.push(pick(hc.map(function(k){ return CAST[k].name+" is here, and looks up as you come in."; }),"arrive"));
+  else out.push("Nobody's here that you need.");
+  stamp("Moved to "+L.name);
+  push("narr","NARRATOR", out.join(" "), null);
+}
+
+/* ================= DISPATCH ================= */
+function resolve(raw){
+  var txt=String(raw||"").trim();
+  if(!txt) return;
+  push("you","YOU", txt, null);
+
+  var low=txt.toLowerCase();
+  var r=rollDice(ST.stats.body);
+
+  // movement
+  if(/^(?:go|walk|head|move|take me|drive)\b/i.test(low) || /^(?:to the|into the|back to)\b/i.test(low)){
+    var dest=findDest(low);
+    if(dest){ advance(9); doMove(dest); save(); return; }
+  }
+
+  // signing beats name detection
+  if(/^(?:sign|stamp|authorise|authorize)\b/i.test(low)){
+    advance(4);
+    if(!ST.contracts.length){
+      push("narr","NARRATOR","There's nothing in the docket to sign. It won't stay that way past the hour.", null);
+    } else {
+      var c=ST.contracts.shift();
+      ST.morale=Math.min(100,ST.morale+7);
+      stamp("Signed: "+c.name);
+      push("narr","NARRATOR","You sign the "+c.name+" line without reading the rest of the sheet. "+money(c.val)+" moves off the reserve and onto somebody's payroll, and "+c.party+" will hear about it inside the hour. That's how it's meant to work.", null);
+    }
+    save(); return;
+  }
+
+  // named address
+  var who=byName(txt);
+  if(who){
+    var subj=subject(txt);
+    advance(3);
+    if(who==="solon") doSolon(isGeneric(subj)?"everyone":subj, r);
+    else doAsk(who, isGeneric(subj)?"":subj, r);
+    save(); return;
+  }
+
+  // bare question -> Solon
+  if(/\?$/.test(txt) || /^(?:where|what|who|how|when|why|is|are|can|could|do|does|did|any)\b/i.test(low)){
+    var s2=subject(txt);
+    advance(2);
+    doSolon(isGeneric(s2)?"everyone":s2, r);
+    save(); return;
+  }
+
+  advance(5);
+  doAct(txt, r);
+  if(!TESTING && Math.random()<0.2) ambient();
+  save();
+}
+
+function retry(){
+  var i=ST.log.length-1;
+  while(i>=0 && ST.log[i].kind!=="you") i--;
+  if(i<0) return;
+  var txt=ST.log[i].text;
+  ST.log=ST.log.slice(0,i);
+  renderLog();
+  resolve(txt);
+}
+
+/* ================= SELF TEST ================= */
+var TESTS=[
+  ["Hey Solon where is everyone", function(t){ return /Celine \u2014|Positions:/.test(t) && t.length>140; }],
+  ["Solon what are the reserves at", function(t){ return /reserves|Reserves|\$/.test(t) && t.length>140; }],
+  ["Solon what's the humor setting", function(t){ return /humor|Humor|Trillion/.test(t); }],
+  ["Go to the catacombs", function(t){ return /Catacombs/.test(t); }],
+  ["Celine how is Rosa", function(t){ return /Rosa|chair|restrained/.test(t) && t.length>140; }],
+  ["Ask Odile about the permit", function(t){ return /permit|stamp|crew/.test(t) && t.length>120; }],
+  ["Solon is Lombard quiet", function(t){ return /Lombard/.test(t); }],
+  ["Kai how are the jets", function(t){ return /jig|airframe|alloy|customs/.test(t) && t.length>120; }],
+  ["Brixton how many press", function(t){ return /lens|stringer|press|Three|Two/.test(t) && t.length>120; }],
+  ["Rosa what is Zurich", function(t){ return /Zurich/.test(t) && t.length>120; }],
+  ["Rosa why does Lombard want you", function(t){ return /keys|Lombard|Zurich|intermediary/.test(t); }],
+  ["Julian how is the bidet", function(t){ return /bidet|basin|lever/.test(t) && t.length>120; }],
+  ["Celine aren't you supposed to be resting", function(t){ return /rest|weekend|bonus|Sunday|van/.test(t); }],
+  ["Sign", function(t){ return /sign the/.test(t); }],
+  ["Go to the suite", function(t){ return /Grands Appartements/.test(t); }],
+  ["Where are the police on us", function(t){ return /Heat|heat|8th|permit/.test(t); }],
+  ["asdfgh", function(t){ return t.length>80; }],
+  ["Solon give me the docket", function(t){ return /docket|tooling|Azores/.test(t); }],
+  ["Tell me about the submarine", function(t){ return /Leviathan|hull|Cherbourg|PSI/.test(t); }],
+  ["Solon what about Julian", function(t){ return /bacon|bidet|airborne/.test(t); }]
+];
+function selfTest(){
+  var backup=JSON.stringify(ST);
+  var results=[];
+  TESTING=true;
+  for(var i=0;i<TESTS.length;i++){
+    var tc=TESTS[i], last="", err=null;
+    ST.log=[];
+    try{
+      resolve(tc[0]);
+      last=ST.log.length?String(ST.log[ST.log.length-1].text):"";
+    }catch(e){ err=e.message; }
+    var ok=false;
+    if(!err){ try{ ok=!!tc[1](last); }catch(e){ ok=false; } }
+    results.push({inp:tc[0], ok:ok, err:err, len:last.length, out:last});
+    ST.log=[];
+  }
+  TESTING=false;
+  ST=ensure(JSON.parse(backup));
+  renderLog(); hud();
+  var pass=0;
+  for(var j=0;j<results.length;j++) if(results[j].ok) pass++;
+  push("sys","SELF-TEST", pass+" / "+results.length+" passed.");
+  for(var m=0;m<results.length;m++){
+    var r=results[m];
+    push("sys", r.ok?"PASS":"FAIL",
+      r.inp+"  \u2192  "+(r.err?("EXCEPTION: "+r.err):(r.len+" chars"))+"\n"+(r.ok?"":r.out.slice(0,180)));
+  }
+  save();
+}
+
+/* ================= RAIL ================= */
+var TABS=["Memory","Timeline","Prompt","Notes","Dossier","World","Staff","Settings"];
+var curTab="Memory";
+function buildTabs(){
+  var t=document.getElementById("tabs");
+  t.innerHTML="";
+  TABS.forEach(function(n){
+    var b=document.createElement("button");
+    b.className="tab"+(n===curTab?" on":"");
+    b.textContent=n;
+    b.onclick=function(){ curTab=n; buildTabs(); drawPane(); };
+    t.appendChild(b);
+  });
+}
+function drawPane(){
+  var p=document.getElementById("pane");
+  p.innerHTML="";
+  var h=document.createElement("h4"); h.textContent=curTab; p.appendChild(h);
+
+  if(curTab==="Memory"){
+    if(!ST.timeline.length) p.innerHTML+="<div class='row'>Nothing recorded yet.</div>";
+    ST.timeline.slice(-16).reverse().forEach(function(e){
+      var d=document.createElement("div"); d.className="row";
+      d.textContent=e.txt; var i=document.createElement("i"); i.textContent=e.at; d.appendChild(i); p.appendChild(d);
+    });
+  } else if(curTab==="Timeline"){
+    var ta=document.createElement("textarea");
+    ta.value=ST.timeline.map(function(e){ return e.at+" \u2014 "+e.txt; }).join("\n");
+    ta.onchange=function(){
+      ST.timeline=ta.value.split("\n").filter(Boolean).map(function(l){
+        var m=l.split(" \u2014 "); return {at:m[0]||"",txt:m.slice(1).join(" \u2014 ")||l};
+      });
+      save();
+    };
+    p.appendChild(ta);
+    var n=document.createElement("div"); n.className="hint"; n.textContent="Editable. The narrator reads this back."; p.appendChild(n);
+  } else if(curTab==="Prompt"){
+    var ta2=document.createElement("textarea");
+    ta2.value="You are the narrator of a grounded, contemporary political-thriller sim. Paris, April 2027. Jaitaria \"Wood\" Warner, trillionaire rancher, has taken the Grands Appartements at the H\u00f4tel de Crillon. Characters are competent, tired, self-interested. They disagree, withhold, and get things wrong. Complications arrive mid-scene, not at the start. Write in full paragraphs. Never contradict the timeline.";
+    p.appendChild(ta2);
+  } else if(curTab==="Notes"){
+    var ta3=document.createElement("textarea");
+    ta3.placeholder="Your notes\u2026";
+    ta3.value=localStorage.getItem("qnr_notes")||"";
+    ta3.oninput=function(){ try{localStorage.setItem("qnr_notes",ta3.value);}catch(e){} };
+    p.appendChild(ta3);
+  } else if(curTab==="Dossier"){
+    ORDER.forEach(function(k){
+      var d=document.createElement("div"); d.className="row";
+      d.textContent=CAST[k].name;
+      var i=document.createElement("i");
+      i.textContent=LOCS[CAST[k].loc]?LOCS[CAST[k].loc].name:"in your ear";
+      d.appendChild(i); p.appendChild(d);
+    });
+  } else if(curTab==="World"){
+    [["Heat",ST.heat+"/100"],["Staff morale",ST.morale+"%"],["Docket",ST.docket+" days"],
+     ["Liquid",money(ST.balance)],["Reserves",money(ST.reserves)],["Reputation",ST.rep]].forEach(function(row){
+      var d=document.createElement("div"); d.className="kv";
+      d.innerHTML="<span>"+row[0]+"</span><span>"+row[1]+"</span>"; p.appendChild(d);
+    });
+    ST.contracts.forEach(function(c){
+      var d=document.createElement("div"); d.className="row";
+      d.textContent=c.name;
+      var i=document.createElement("i"); i.textContent=c.party+" \u00b7 "+c.h+"h \u00b7 "+money(c.val);
+      d.appendChild(i); p.appendChild(d);
+    });
+  } else if(curTab==="Staff"){
+    [["Morale",ST.morale+"%"],["Headcount","11"],["Lapsed this week",String(ST.flags.lapsed||0)]].forEach(function(row){
+      var d=document.createElement("div"); d.className="kv";
+      d.innerHTML="<span>"+row[0]+"</span><span>"+row[1]+"</span>"; p.appendChild(d);
+    });
+    var hint=document.createElement("div"); hint.className="hint"; hint.textContent="Lapsed contracts cost morale."; p.appendChild(hint);
+  } else {
+    var fs=document.createElement("div"); fs.className="row"; fs.textContent="Font size";
+    p.appendChild(fs);
+    var rng=document.createElement("input"); rng.type="range"; rng.min=16; rng.max=24;
+    rng.value=parseInt(localStorage.getItem("qnr_fs")||"19",10);
+    rng.oninput=function(){ document.documentElement.style.setProperty("--fs",rng.value+"px"); try{localStorage.setItem("qnr_fs",rng.value);}catch(e){} };
+    p.appendChild(rng);
+
+    var st=document.createElement("button"); st.className="tab"; st.textContent="Run self-test";
+    st.style.marginTop="16px"; st.onclick=selfTest; p.appendChild(st);
+
+    var rs=document.createElement("button"); rs.className="tab"; rs.textContent="Reset run";
+    rs.style.marginTop="8px";
+    rs.onclick=function(){ if(confirm("Reset the whole run?")){ try{localStorage.removeItem(SAVE);}catch(e){} location.reload(); } };
+    p.appendChild(rs);
+  }
+}
+function openRail(){ document.getElementById("rail").classList.add("on"); document.getElementById("scrim").classList.add("on"); }
+function closeRail(){ document.getElementById("rail").classList.remove("on"); document.getElementById("scrim").classList.remove("on"); }
+
+/* ================= HUD ================= */
+function hud(){
+  var d=new Date(ST.t);
+  document.getElementById("hudClock").textContent=DAYS3[d.getUTCDay()]+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes());
+  var s=document.getElementById("stats");
+  s.innerHTML="";
+  [["Balance",money(ST.balance),""],["Reserves",money(ST.reserves),"g"],["Rep",ST.rep,""],
+   ["Heat",String(ST.heat),"r"],["Morale",ST.morale+"%",""],["Where",here().name,""],
+   ["Name","Jaitaria \u201cWood\u201d Warner",""]].forEach(function(row){
+    var e=document.createElement("div");
+    e.innerHTML=row[0]+" <b class='"+row[2]+"'>"+row[1]+"</b>";
+    s.appendChild(e);
+  });
+}
+
+/* ================= OPENING ================= */
+function opening(){
+  var d=new Date(ST.t);
+  push("narr","NARRATOR",
+    "Nine fifteen on a "+DAYS[d.getUTCDay()]+" that already feels like a Tuesday.\n\n"+
+    "The Grands Appartements hold the morning badly. Light comes in flat off the Place de la Concorde and lands on a breakfast nobody ordered \u2014 silver covers, cold butter, a single lily going over in its vase. Somewhere three floors below, a woman named Rosa Volkov is waking in a stone room with a headache and no idea which country she's in, and out on the Concorde a man with a long lens has been standing in the same spot for forty minutes.\n\n"+
+    "Solon clears its throat, which it does not have.\n\n"+
+    "\"Good morning, sir. Overnight: Icarus yielded four hundred and twelve million, eleven per cent under projection, and the shortfall is tooling, not alloy. Julian is still losing to the bidet. Celine has asked twice for a rendition order you haven't signed. And Odile wants a permit stamped before Thursday or the drill crew walks.\"\n\n"+
+    "The mantel clock is nine minutes fast. Nobody has ever corrected it.", null);
+  stamp("Morning brief, Grands Appartements");
+}
+
+/* ================= BOOT ================= */
+(function boot(){
+  var had=load();
+  buildTabs(); drawPane();
+  document.documentElement.style.setProperty("--fs",(localStorage.getItem("qnr_fs")||"19")+"px");
+  if(!had){ opening(); save(); } else { renderLog(); }
+  hud();
+  setInterval(hud,1000);
+
+  document.getElementById("openRail").onclick=openRail;
+  document.getElementById("closeRail").onclick=closeRail;
+  document.getElementById("scrim").onclick=closeRail;
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeRail(); });
+
+  var cmd=document.getElementById("cmd");
+  function submit(){ var v=cmd.value; cmd.value=""; resolve(v); hud(); }
+  document.getElementById("send").onclick=submit;
+  cmd.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); });
+})();
+</script>
+</body>
+</html>
