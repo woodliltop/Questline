@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Road</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #e9e2d2;
+    --muted: #aaa99c;
+    --panel: #171b1b;
+    --edge: #39423d;
+    --gold: #dfb968;
+    --green: #a8c5a1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font: 16px/1.6 Georgia, serif;
+    background:
+      radial-gradient(ellipse at 50% 0%, #394744 0%, transparent 50%),
+      linear-gradient(#141a1b, #101313 70%);
+  }
+  main { width: min(920px, 100%); margin: auto; padding: 28px 20px 60px; }
+  header { text-align: center; padding: 20px 0 28px; }
+  h1 { color: var(--gold); font-size: clamp(2rem, 7vw, 3.5rem); margin: 0; letter-spacing: .04em; }
+  .subtitle { color: var(--muted); font-style: italic; }
+  .columns { display: grid; grid-template-columns: 1fr 270px; gap: 18px; }
+  .panel {
+    background: #171b1beF; border: 1px solid var(--edge);
+    border-radius: 12px; padding: 22px; box-shadow: 0 12px 35px #0005;
+  }
+  #scene h2 { color: var(--green); margin: 0 0 12px; }
+  #story p { margin: 0 0 14px; }
+  #choices { display: grid; gap: 9px; margin-top: 22px; }
+  button {
+    width: 100%; text-align: left; cursor: pointer; color: var(--ink);
+    border: 1px solid #586459; background: #222927; border-radius: 8px;
+    padding: 12px 14px; font: inherit; transition: .15s ease;
+  }
+  button:hover { border-color: var(--gold); background: #303832; transform: translateY(-1px); }
+  aside h3 { margin: 0 0 8px; color: var(--gold); }
+  aside section + section { border-top: 1px solid var(--edge); margin-top: 18px; padding-top: 16px; }
+  .stat { display: flex; justify-content: space-between; color: var(--muted); }
+  .stat b { color: var(--ink); }
+  #log { color: var(--muted); font-size: .92rem; }
+  #log p { margin: 7px 0; }
+  .small { color: var(--muted); font-size: .9rem; }
+  @media (max-width: 700px) {
+    .columns { grid-template-columns: 1fr; }
+    aside { order: -1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The Lantern Road</h1>
+    <div class="subtitle">An original little adventure about a village, a vanished bell, and the road between them.</div>
+  </header>
+
+  <div class="columns">
+    <section class="panel" id="scene">
+      <h2 id="title"></h2>
+      <div id="story"></div>
+      <div id="choices"></div>
+    </section>
+
+    <aside class="panel">
+      <section>
+        <h3>Traveler</h3>
+        <div class="stat"><span>Health</span><b id="health"></b></div>
+        <div class="stat"><span>Coins</span><b id="coins"></b></div>
+        <div class="stat"><span>Place</span><b id="place"></b></div>
+      </section>
+      <section>
+        <h3>Journal</h3>
+        <div id="journal" class="small">No active quest.</div>
+      </section>
+      <section>
+        <h3>Recent events</h3>
+        <div id="log"></div>
+      </section>
+      <section>
+        <button onclick="restart()">Start a new journey</button>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+const initialState = () => ({
+  scene: "village",
+  health: 10,
+  coins: 3,
+  hasKey: false,
+  bellFound: false,
+  quest: false,
+  events: ["You arrive in Brackenmere just before dusk."]
+});
+let state = initialState();
+
+const scenes = {
+  village: {
+    title: "Brackenmere",
+    text: [
+      "Rain whispers over the slate rooftops. The village lanterns are lit, though the old bell tower stands dark above the square.",
+      "A notice nailed to the well reads: “The evening bell is missing. Ask at the inn.” A few people watch you from beneath their hoods."
+    ],
+    choices: [
+      ["Visit the inn", "inn"],
+      ["Inspect the old bell tower", "tower"],
+      ["Follow the muddy track into the woods", "woods"]
+    ]
+  },
+  inn: {
+    title: "The Crooked Stag",
+    text: [
+      "Warmth, bread, and woodsmoke meet you at the door. The innkeeper, Mara, studies your travel-worn coat.",
+      "“The bell’s been quiet three nights,” she says. “Something’s been moving around the tower after dark.”"
+    ],
+    choices: [
+      ["Ask Mara what she knows", "mara"],
+      ["Buy a lantern for 2 coins", "buyLantern"],
+      ["Return to the village square", "village"]
+    ]
+  },
+  mara: {
+    title: "A Word from Mara",
+    text: [
+      "Mara lowers her voice. “A keeper’s key was lost near the creek. Find it, and you may get into the tower. The woods are slippery—take care.”",
+      "She marks the creek on your rough map."
+    ],
+    choices: [
+      ["Accept the search for the key", "accept"],
+      ["Ask about the strange sounds", "sounds"],
+      ["Return to the inn", "inn"]
+    ]
+  },
+  woods: {
+    title: "The Lantern Woods",
+    text: [
+      "The path sinks into wet leaves. Somewhere between the trees comes a faint metallic chime, followed by silence.",
+      "A narrow creek crosses the trail. On the far bank, something glints beneath the roots of an alder."
+    ],
+    choices: [
+      ["Search beneath the alder roots", "search"],
+      ["Listen for the chime", "listen"],
+      ["Go back to Brackenmere", "village"]
+    ]
+  },
+  creek: {
+    title: "The Creek Crossing",
+    text: [
+      "The water runs cold and quick over dark stones. Near the bank, you see a small shape caught in a tangle of roots."
+    ],
+    choices: [
+      ["Reach for the object", "search"],
+      ["Return along the trail", "woods"]
+    ]
+  },
+  tower: {
+    title: "The Bell Tower",
+    text: [
+      "The tower door is swollen with rain. Its iron lock is old, but firmly shut.",
+      "From somewhere above comes a soft scrape, like a chair being dragged across a floor."
+    ],
+    choices: [
+      ["Try the door", "tryDoor"],
+      ["Search around the tower", "aroundTower"],
+      ["Return to the square", "village"]
+    ]
+  },
+  inside: {
+    title: "Inside the Tower",
+    text: [
+      "The key turns with a tired click. Dust and cold air spill from the stairwell.",
+      "Up above, the missing bell rests beneath a torn canvas. A small field mouse watches you from the rafters."
+    ],
+    choices: [
+      ["Carry the bell back to the village", "returnBell"],
+      ["Climb higher and investigate the rafters", "rafters"]
+    ]
+  },
+  ending: {
+    title: "The Evening Bell",
+    text: [
+      "Together with the villagers, you raise the bell back into its cradle. When it rings, its clear note travels over the roofs and out toward the woods.",
+      "Mara gives you a grateful nod. Brackenmere feels a little less lonely tonight—and your road, for once, has led somewhere good."
+    ],
+    choices: [
+      ["Begin again", "restart"]
+    ]
+  }
+};
+
+function go(action) {
+  switch (action) {
+    case "accept":
+      state.quest = true;
+      addEvent("Mara asked you to find the keeper’s key.");
+      state.scene = "woods";
+      break;
+    case "sounds":
+      addEvent("Mara says the sounds come from the tower.");
+      state.scene = "inn";
+      break;
+    case "buyLantern":
+      if (state.coins >= 2) {
+        state.coins -= 2;
+        addEvent("You bought a sturdy lantern.");
+      } else addEvent("You don't have enough coins.");
+      state.scene = "inn";
+      break;
+    case "search":
+      if (!state.hasKey) {
+        state.hasKey = true;
+        state.coins += 1;
+        addEvent("You found the keeper’s key and one old coin.");
+      } else addEvent("Only wet leaves and smooth stones remain.");
+      state.scene = "woods";
+      break;
+    case "listen":
+      addEvent("The chime comes from the direction of the tower.");
+      state.scene = "woods";
+      break;
+    case "tryDoor":
+      if (state.hasKey) {
+        addEvent("The keeper’s key unlocks the tower.");
+        state.scene = "inside";
+      } else {
+        addEvent("The door is locked. You need the keeper’s key.");
+        state.scene = "tower";
+      }
+      break;
+    case "aroundTower":
+      addEvent("You find muddy footprints leading toward the woods.");
+      state.scene = "tower";
+      break;
+    case "rafters":
+      addEvent("The mouse darts away; the bell is still here.");
+      state.scene = "inside";
+      break;
+    case "returnBell":
+      state.bellFound = true;
+      state.scene = "ending";
+      addEvent("You brought the bell back to Brackenmere.");
+      break;
+    case "restart":
+      restart();
+      return;
+    default:
+      state.scene = action;
+  }
+  render();
+}
+
+function addEvent(message) {
+  state.events.unshift(message);
+  state.events = state.events.slice(0, 4);
+}
+
+function restart() {
+  state = initialState();
+  render();
+}
+
+function render() {
+  const scene = scenes[state.scene];
+  document.getElementById("title").textContent = scene.title;
+  document.getElementById("story").innerHTML = scene.text.map(p => `<p>${p}</p>`).join("");
+  document.getElementById("choices").innerHTML = scene.choices
+    .map(([label, action]) => `<button onclick="go('${action}')">${label}</button>`)
+    .join("");
+  document.getElementById("health").textContent = state.health;
+  document.getElementById("coins").textContent = state.coins;
+  document.getElementById("place").textContent = scene.title;
+  document.getElementById("journal").textContent = state.quest
+    ? (state.bellFound ? "Quest complete: the bell has returned." : "Find the keeper’s key, then open the bell tower.")
+    : "Ask at the inn about the missing bell.";
+  document.getElementById("log").innerHTML = state.events.map(e => `<p>• ${e}</p>`).join("");
+}
+render();
+</script>
+</body>
+</html>
