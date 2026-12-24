@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questner — The Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#070708;overflow:hidden}
+body{display:flex;align-items:stretch;justify-content:center}
+:root{--serif:'Spectral',Georgia,serif;--disp:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+.app{--bg:#0a0a0c;--panel:#101013;--panel2:#16161a;--line:#26262c;--fg:#e9e4da;--muted:#9b948a;--gold:#c8a24a;--goldDim:#7d6631;--bad:#c96a5e;--ok:#7fb069;--fs:19px;--body:var(--serif);position:relative;width:100%;max-width:1180px;height:100vh;display:flex;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:13px}
+.app[data-theme="light"]{--bg:#f8f5ee;--panel:#fffdf8;--panel2:#f1ece1;--line:#e0d8c8;--fg:#1b1a16;--muted:#6d665a;--gold:#8a6d1f;--goldDim:#b8a271}
+.app[data-theme="berry"]{--bg:#140a10;--panel:#1d0e17;--panel2:#271322;--line:#3a1f31;--fg:#f0dfe8;--muted:#a98a9b;--gold:#e08aa8;--goldDim:#8a4f66}
+.app[data-theme="cherry"]{--bg:#170e0e;--panel:#201313;--panel2:#2a1a1a;--line:#3d2626;--fg:#f1e2df;--muted:#ab8f8b;--gold:#e29aa0;--goldDim:#8f5558}
+.railScrim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:24;opacity:0;pointer-events:none;transition:.2s}
+.railScrim.on{opacity:1;pointer-events:auto}
+.rail{position:absolute;top:0;left:0;bottom:0;width:232px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:26;transform:translateX(-100%);transition:transform .2s}
+.rail.on{transform:none}
+.railTop{padding:12px 12px 0;display:flex;flex-direction:column;height:100%;overflow:hidden}
+.railHead{display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--disp);font-size:15px;letter-spacing:.18em;color:var(--gold);margin:0 0 12px 2px}
+.pill{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:8px 13px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:var(--sans)}
+.pill:hover{border-color:var(--goldDim);color:var(--gold)}
+.pill.primary{background:var(--gold);border-color:var(--gold);color:#14100a;font-weight:500}
+.newgame{width:100%;justify-content:center;margin-bottom:14px}
+.ic{font-size:13px;opacity:.8}
+.raLbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px 4px}
+.yours{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.yr{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.yr:hover{background:var(--panel2);border-color:var(--line)}
+.yr .gIco{width:20px;height:20px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--gold);flex:0 0 20px}
+.yr .yt{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yr .ys{font-size:10px;color:var(--muted)}
+.railFoot{padding:8px 4px 12px;border-top:1px solid var(--line);margin-top:8px}
+.prof{display:flex;gap:8px;align-items:center;padding:6px 4px}
+.av{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#14100a;display:grid;place-items:center;font-size:11px;font-weight:600}
+.pn{font-size:11.5px}.ps{font-size:10px;color:var(--muted)}
+.moreBtn{background:none;border:none;color:var(--muted);font-size:11.5px;padding:7px 4px;cursor:pointer;display:flex;justify-content:space-between;width:100%;font-family:var(--sans)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--line)}
+.topTitle{font-family:var(--disp);font-size:13.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.iconBtn{background:none;border:1px solid transparent;color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:12px;flex:0 0 auto}
+.iconBtn:hover{background:var(--panel2);color:var(--gold);border-color:var(--line)}
+.iconBtn.sm{width:26px;height:26px;font-size:11px}
+.view{flex:1;overflow-y:auto;display:none;min-height:0}
+.view.on{display:block}
+.gameView.on{display:flex;flex-direction:column}
+.statusbar{display:flex;gap:9px;flex-wrap:wrap;padding:6px 16px;border-bottom:1px solid var(--line);font-size:10.5px;color:var(--muted);background:var(--panel);align-items:center}
+.statusbar b{color:var(--fg);font-weight:500}
+.sb{display:flex;gap:4px;align-items:center}
+.sb .dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.sb.warn .dot{background:var(--bad)}
+.hero{padding:24px 22px 6px;text-align:center}
+.hero h1{font-family:var(--disp);font-size:31px;line-height:1.12;font-weight:500;margin:0 0 8px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p{color:var(--muted);font-size:12px;max-width:430px;margin:0 auto 16px;line-height:1.55}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 16px 0}
+.chip{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+.shelfHead{display:flex;align-items:center;gap:12px;padding:18px 18px 11px}
+.shelfHead span{font-family:var(--disp);font-size:16px;color:var(--gold);white-space:nowrap}
+.shelfHead i{flex:1;height:1px;background:var(--line)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 18px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:var(--goldDim);transform:translateY(-2px)}
+.art{height:92px;position:relative;overflow:hidden}
+.art .mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-size:42px;color:rgba(255,255,255,.22)}
+.a1{background:linear-gradient(135deg,#3d2a12,#8a6a26 55%,#241708)}
+.a2{background:linear-gradient(135deg,#132a2f,#2f6d6b 60%,#0c1719)}
+.a3{background:linear-gradient(135deg,#2b1a2c,#6d3358 55%,#150d16)}
+.a4{background:linear-gradient(135deg,#26131a,#7a3244 55%,#120a0d)}
+.a5{background:linear-gradient(135deg,#1b2230,#3f5a7a 55%,#0d1218)}
+.a6{background:linear-gradient(135deg,#2a2416,#7d6a2e 55%,#16120a)}
+.a7{background:linear-gradient(135deg,#1d2a1c,#4a7a45 55%,#0e150d)}
+.a8{background:linear-gradient(135deg,#2c1c12,#8a5a2a 55%,#170e08)}
+.cbody{padding:10px 11px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ct{font-family:var(--disp);font-size:14.5px;color:var(--gold);display:flex;gap:5px;align-items:baseline}
+.ct .d{font-size:10px;opacity:.7}
+.cb{font-family:var(--body);font-size:11.5px;line-height:1.5;color:var(--muted);flex:1}
+.cf{display:flex;gap:12px;font-size:10.5px;color:var(--goldDim)}
+.footNote{text-align:center;color:var(--muted);font-size:11px;padding:26px 0 30px}
+.storywrap{flex:1;overflow-y:auto;min-height:0}
+.story{padding:20px 26px 8px;display:flex;flex-direction:column;gap:16px;max-width:760px;margin:0 auto;width:100%;box-sizing:border-box}
+.msg{font-family:var(--body);font-size:var(--fs);line-height:1.78}
+.msg p{margin:0 0 13px}.msg p:last-child{margin:0}
+.msg.narr .lead{color:var(--gold);font-family:var(--disp);font-size:calc(var(--fs) + 1px)}
+.msg.player{align-self:flex-end;max-width:82%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:calc(var(--fs) - 3px);color:var(--muted)}
+.msg.player .who{display:block;font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--goldDim);margin-bottom:4px}
+.say{font-style:italic}
+.npcName{color:var(--gold);font-family:var(--sans);font-size:calc(var(--fs) - 6px);font-weight:500;letter-spacing:.03em}
+.beat{font-family:var(--body);font-size:calc(var(--fs) - 2px);color:var(--muted);border-left:2px solid var(--goldDim);padding-left:11px;line-height:1.65}
+.solon{font-family:var(--body);font-size:calc(var(--fs) - 1px);line-height:1.72;border-left:2px solid var(--gold);padding-left:12px}
+.solon .tag{font-family:var(--sans);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px}
+.tools2{display:flex;gap:6px;margin-top:8px}
+.mini{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;font-size:10px;padding:3px 7px;cursor:pointer}
+.plate{border-radius:10px;height:110px;display:grid;place-items:center;font-family:var(--disp);color:rgba(255,255,255,.34);font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:0 20px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 22px 6px}
+.qb{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;white-space:nowrap}
+.qb:hover{border-color:var(--gold);color:var(--gold)}
+.composer{display:flex;gap:7px;align-items:flex-end;padding:0 16px;margin:0 auto 0;max-width:760px;width:100%;box-sizing:border-box}
+#input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);font-family:var(--body);font-size:15px;resize:none;outline:none;max-height:110px;line-height:1.5}
+.sendBtn{width:34px;height:34px;border-radius:9px;background:var(--gold);border:none;color:#14100a;font-size:15px;cursor:pointer;flex:0 0 34px}
+.composerHint{text-align:center;font-size:9.5px;color:var(--muted);padding:6px 0 10px}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:92%;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .18s;display:flex;flex-direction:column;z-index:28}
+.drawer.on{transform:none}
+.drawerHead{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.drawerTabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+.dtab{background:none;border:none;color:var(--muted);font-size:10.5px;padding:6px 7px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.dtab.on{background:var(--panel2);color:var(--gold)}
+.drawerBody{flex:1;overflow-y:auto;padding:12px;font-size:12px;line-height:1.6}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.18s;z-index:27}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:30;padding:20px}
+.modal.on{display:grid}
+.modalCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:100%;max-width:430px;max-height:88%;display:flex;flex-direction:column}
+.modalHead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-family:var(--disp);color:var(--gold);font-size:15px}
+.modalBody{padding:12px;overflow-y:auto;font-size:12px;line-height:1.6}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;margin-bottom:6px;cursor:pointer;font-size:12px}
+.opt:hover{border-color:var(--gold);color:var(--gold)}
+.opt small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.secH{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--goldDim);margin:14px 0 7px}
+.secH:first-child{margin-top:0}
+.tx{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--fg);font-family:var(--sans);font-size:11.5px;resize:vertical;outline:none;min-height:70px;box-sizing:border-box}
+.row2{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+.row2 span:last-child{color:var(--gold);text-align:right}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer}
+.seg button.on{border-color:var(--gold);color:var(--gold)}
+.tlItem{font-size:11px;line-height:1.55;color:var(--muted);padding:5px 0;border-bottom:1px dashed var(--line)}
+.tlItem b{color:var(--gold);font-weight:500}
+.tlRow{display:flex;gap:8px;font-size:11px;line-height:1.5;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--muted);align-items:flex-start}
+.tlRow b{color:var(--gold);flex:0 0 56px;font-weight:500}
+.tlRow input{flex:1;background:transparent;border:none;color:var(--muted);font-family:var(--sans);font-size:11px;outline:none;min-width:0}
+.meter{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:3px 0 7px}
+.meter i{display:block;height:100%;background:var(--gold)}
+.meter.bad i{background:var(--bad)}
+.meter.ok i{background:var(--ok)}
+.empty{color:var(--muted);font-size:11px;font-style:italic}
+.hd{font-family:var(--disp);font-size:14px;color:var(--gold);margin-bottom:3px}
+.badge{display:inline-block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--goldDim);color:var(--gold);border-radius:4px;padding:1px 5px;margin-left:5px}
+.badge.bad{border-color:var(--bad);color:var(--bad)}
+.card2{border:1px solid var(--line);border-radius:8px;margin-bottom:7px;overflow:hidden;background:var(--panel2)}
+.card2h{display:flex;justify-content:space-between;padding:7px 9px;font-size:10.5px;color:var(--gold);text-transform:uppercase;cursor:pointer}
+.card2b{padding:0 9px 9px;font-size:11px;line-height:1.6;color:var(--muted);white-space:pre-wrap}
+.card2b.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-theme="dark">
+  <div class="railScrim" id="railScrim" data-act="closeRail"></div>
+  <aside class="rail" id="rail">
+    <div class="railTop">
+      <div class="railHead"><div class="brand">QUESTNER</div><button class="iconBtn" data-act="closeRail">✕</button></div>
+      <button class="pill newgame" data-act="newgame"><span class="ic">+</span> New game</button>
+      <div class="raLbl">Your games</div>
+      <div class="yours" id="yours"></div>
+      <div class="railFoot">
+        <div class="prof"><div class="av">O</div><div class="pcol"><div class="pn">Oksana</div><div class="ps">Free plan</div></div></div>
+        <button class="moreBtn" data-act="more">More <span class="chev">›</span></button>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="iconBtn" data-act="openRail">☰</button>
+      <div class="topTitle" id="topTitle">Select game</div>
+      <button class="iconBtn" data-act="openMenu">☰</button>
+    </header>
+    <section class="view" id="viewLibrary">
+      <div class="hero">
+        <h1>Text-based games where <em>you</em> shape the story</h1>
+        <p>A living world underneath: weather, money, courts, news, neighbours, history. An AI game master runs your personal story.</p>
+        <div class="tools">
+          <button class="pill" data-act="search"><span class="ic">⌕</span> Search</button>
+          <button class="pill" data-act="sort"><span class="ic">⇅</span> Sort</button>
+          <button class="pill" data-act="genre"><span class="ic">◈</span> Genre</button>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div id="shelves"></div>
+      <div class="footNote">More games coming every day.</div>
+    </section>
+    <section class="view gameView" id="viewGame">
+      <div class="statusbar" id="statusbar"></div>
+      <div class="storywrap" id="storywrap"><div class="story" id="story"></div></div>
+      <div class="quick" id="quick"></div>
+      <div class="composer">
+        <button class="iconBtn sm" data-act="makeImage" title="Make an image">▣</button>
+        <textarea id="input" rows="1" placeholder="Describe your action…"></textarea>
+        <button class="sendBtn" data-act="send" title="Send">↑</button>
+      </div>
+      <div class="composerHint">Enter to send · Shift+Enter for new line</div>
+    </section>
+  </main>
+  <div class="drawer" id="drawer">
+    <div class="drawerHead"><div class="drawerTabs" id="drawerTabs"></div><button class="iconBtn" data-act="closeMenu">✕</button></div>
+    <div class="drawerBody" id="drawerBody"></div>
+  </div>
+  <div class="scrim" id="scrim" data-act="closeMenu"></div>
+  <div class="modal" id="modal"><div class="modalCard"><div class="modalHead"><span id="modalTitle"></span><button class="iconBtn" data-act="closeModal">✕</button></div><div class="modalBody" id="modalBody"></div></div></div>
+</div>
+<script>
+(function(){
+"use strict";
+const LS={get(k,d){try{const v=localStorage.getItem('qnr_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('qnr_'+k,JSON.stringify(v));}catch(e){}}};
+const PREFS=Object.assign({theme:'dark',fs:19,body:'serif',karmic:true},LS.get('prefs',{}));
+const SAVEP=()=>{const o=Object.assign({},PREFS);LS.set('prefs',o);};
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const RI=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const CH=p=>Math.random()<p;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n;};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const big=n=>{if(n>=1e12)return '$'+(n/1e12).toFixed(3)+'T';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';return '$'+Math.round(n).toLocaleString();};
+function pick(bag,key){const k=key||'g';if(!ST.used[k]||!ST.used[k].length)ST.used[k]=Array.from({length:bag.length},(_,i)=>i);const i=ST.used[k].splice(Math.floor(Math.random()*ST.used[k].length),1)[0];return bag[i];}
+
+const GAMES=[
+{id:'architect',title:'The Architect',genre:'Strategy',plays:91240,rating:9.6,art:'a1',mono:'A',
+ blurb:'You are the hidden hand on the world economy. A trillion-dollar ghost, a private agency, and a planet that keeps asking questions.',
+ cards:[
+  {t:'Overview',b:'Jaitaria "Wood" Warner. Rancher on paper, hidden architect of the global economy in fact. Solon is your AI, Celine runs the MIB, Julian is your cousin, Kai is the fixer. The Lombard Group is patient and is filing.'},
+  {t:'Realm',b:'Paris, April 2027. Les Grands Appartements at the Crillon, the Catacombs site, Le Bourget, the survey office, the brasserie. Money moves hourly from the asteroid belt and nobody can see it.'},
+  {t:'Plot',b:'Rosa Volkov sits in a stone room under Paris. The Hague docket is live. Odile Farrant wants one clear photograph. Julian is in the building.'},
+  {t:'Response guidelines',b:'Third person, present tense, second person address. Two to four short paragraphs. People answer what is actually asked. Not everything connects to Lombard.'},
+  {t:'Timeline rule',b:'Never contradict the timeline. If a thing happened, it stays happened and people remember it.'}],
+ cast:[
+  {name:'Solon',role:'AI',reg:'ai',loc:null,traits:['dry','loyal'],goal:'keep you alive and amused',secret:'humour set to 85%'},
+  {name:'Celine',role:'MIB Director',reg:'formal',loc:'the Catacombs site',traits:['sharp','restless'],goal:'prove the job was not a mistake',secret:'she has not slept since Marseille'},
+  {name:'Julian',role:'cousin',reg:'street',loc:'the Crillon lobby',traits:['loud','loyal'],goal:'be somebody in Miami',secret:'terrified of being found out'},
+  {name:'Kai',role:'fixer',reg:'street',loc:'the courtyard',traits:['quick','careful'],goal:'keep operations clean',secret:'he skims four percent and thinks you do not know'},
+  {name:'Brixton',role:'MIB ops chief',reg:'blunt',loc:'the Catacombs site',traits:['hard','plain'],goal:'no casualties on his watch',secret:'he has never run an agency before either'},
+  {name:'Odile Farrant',role:'journalist',reg:'posh',loc:'the brasserie',traits:['patient','nosy'],goal:'get one clear photograph',secret:'she is working a book, not a story'},
+  {name:'Rosa Volkov',role:'prisoner',reg:'formal',loc:'the Catacombs site',traits:['cold','precise'],goal:'buy her way out',secret:'a dead man switch in a Zurich deposit box'}],
+ locs:[
+  {n:'the Grands Appartements',d:['Floor to ceiling glass over the Place de la Concorde.','The Dom Pérignon sweats in its bucket, untouched.','Parquet, silk, and a ceiling painted by somebody dead.','The breakfast trolley is laid for four and one plate is chipped.','A marble bust of a patient man faces the window.','The mantel clock is nine minutes fast and nobody corrects it.','Sunlight lies on the rug in a long gold panel.','The room is warm in a way that costs money by the hour.']},
+  {n:'the balcony',d:['Cold air off the square, traffic a low continuous hum.','The tower catches the morning at the wrong angle.','Iron rail, beaded with the night, cold through the sleeve.','A pigeon works the gutter and gives up.','Below, a coach unloads tourists in a wedge of shade.','The stone is pale and gritty and warmer than the air.','Two floors down a maid shakes a duster over the rail.','The square is loud in the way only a famous square is loud.']},
+  {n:'the courtyard',d:['Cobbles, a white-gloved doorman, three black Peugeots idling.','A delivery van is turned away at the gate.','The gravel is raked into lines nobody will keep.','Exhaust hangs in the cold air and does not clear.','A porter in a cape argues quietly with a taxi driver.','The arch above the gate is carved with somebody else\'s initials.','One Peugeot has a wing mirror held on with tape.','The gate hinges complain every time they move.']},
+  {n:'the Crillon lobby',d:['Marble, gilt, a piano nobody is playing.','The concierge watches the door and not you.','A chandelier the size of a small car hangs over nothing.','Two guests argue about a bill in a language you half-know.','The lift indicators tick over and settle.','A porter holds the door for somebody who does not thank him.','The air is scented and slightly too warm.','A brass trolley of luggage waits with nothing to do.']},
+  {n:'the Catacombs site',d:['Cut stone, cable runs, a smell of wet lime.','Somebody has chalked a floor plan that is wrong.','Water finds a seam and ticks into a bucket.','Bare bulbs on a wire, one of them gone.','The air is cold enough to see your breath and hold it.','A folding chair has been left facing the wrong way.','Boot prints overlap in the dust and go nowhere.','A radio plays a station with bad reception.']},
+  {n:'Le Bourget hangar',d:['A cold curve of corrugated steel, AIR 1 nose-on in the dark.','Two crew smoke by the port engine and stop when they see you.','The floor is painted and peeling in long grey flakes.','A tow tractor sits with its keys in it.','The hangar lights buzz and one bank flickers.','Kerosene and cold metal, and under it, coffee.','A clipboard hangs on a hook with a page nobody has changed.','The aircraft ticks as it cools.']},
+  {n:'the survey office',d:['Rented, beige, a plotter humming.','Pins in a map of the Azores ridge.','A printer has run out of one colour and nobody has noticed.','Two desks, one chair, four mugs.','The window looks at a wall.','A fan turns slowly, moving warm air around.','Someone has written DO NOT MOVE on a stack of plots.','The carpet is worn through to the backing at the door.']},
+  {n:'the brasserie',d:['Tiled floor, a zinc bar, waiters who have seen everything.','The coffee is better than it needs to be.','Chairs scrape and settle in a rhythm.','A man at the bar reads a folded paper and drinks standing.','The mirrors are old and give everything a soft grey edge.','A plate goes back and comes out again.','The door lets in the street each time it opens.','Steam sits on the window and is wiped off.']}],
+ open:'Nine fifteen on a Monday that already feels like a Tuesday.\n\nThe Grands Appartements hold the morning badly. Light comes in flat off the Place de la Concorde and lands on a breakfast nobody ordered, and somewhere three floors below a woman named Rosa Volkov is waking up in a stone room with a headache and no idea which country she is in.\n\nSolon clears its throat, which it does not have.\n\n"Good morning, sir. Overnight: Icarus yielded four hundred and twelve million, which is below projection and entirely your fault for checking the dashboard at three in the morning. Julian is still losing to the bidet. And Celine has sent you a transcript she has not finished writing yet."',
+ beats:[
+  {w:3,t:'Celine calls. The Rosa interrogation has produced a name she will not put in writing.'},
+  {w:3,t:'Julian turns up at the Crillon unannounced, with three people you do not know.'},
+  {w:2,t:'A Lombard proxy files a legal challenge to an Icarus claim in The Hague.'},
+  {w:2,t:'Flora, your cousin in the Manhattan DA, starts asking the family questions.'},
+  {w:2,t:'The Trench survey hits bedrock two hundred metres early and the engineers want a decision today.'},
+  {w:2,t:'A Ghost-Wraith escorting Daisy drops off the mesh for eleven minutes.'},
+  {w:1,t:'A journalist in Paris gets a blurred photograph and refuses to let it go.'},
+  {w:1,t:'Kai reports a new fixer in Marseille undercutting MIB rates.'},
+  {w:2,t:'Odile Farrant books a table at the brasserie and sits facing the door.'},
+  {w:2,t:'A drone goes dark over Anomaly 7 and Ada Reyes wants permission to push the others harder.'},
+  {w:2,t:'Brixton flags a recruit whose vetting does not close.'},
+  {w:1,t:'Rosa asks for a lawyer by name and will not say how she knows him.'},
+  {w:1,t:'The Crillon concierge mentions, casually, that a second party has asked about your floor.'},
+  {w:1,t:'A courier delivers a Hague docket by hand at the lobby desk.'},
+  {w:1,t:'Daisy texts from the ranch, which she almost never does.'},
+  {w:1,t:'Two of the Azores engineers resign on the same morning.'}]},
+{id:'icarus',title:'Project Icarus',genre:'Sci-Fi',plays:44120,rating:9.1,art:'a5',mono:'I',
+ blurb:'The asteroid belt does not care about your schedule. Run the extraction program that funds an empire.',
+ cards:[{t:'Overview',b:'Autonomous drones strip iridium and gold from Anomaly 7. Yield is orbital and occasionally violent.'}],
+ cast:[{name:'Dr. Ada Reyes',role:'programme lead',reg:'formal',loc:null,traits:['exacting','tired'],goal:'keep the yield curve up',secret:'she has lost two drones and not filed it'}],
+ locs:[{n:'the Icarus control room',d:['Twelve screens and one dying fern.','Telemetry ticks in a rhythm that gets into your teeth.','A kettle has boiled dry twice this week.','Somebody has taped a photograph to a monitor edge.']}],
+ open:'The yield curve is down four percent and Dr. Reyes is pretending not to look at it.',
+ beats:[{w:3,t:'A drone goes dark mid-strip and the telemetry just stops.'},{w:2,t:'A rival claim is staked two kilometres from Anomaly 7.'}]},
+{id:'mib',title:'MIB: First Week',genre:'Strategy',plays:38700,rating:9.0,art:'a3',mono:'M',
+ blurb:'Celine has the badge and none of the habits. Build an agency that does not officially exist.',
+ cards:[{t:'Overview',b:'You gave a foreign law officer the keys to a shadow agency. Now staff it, before the Lombard Group tests it.'}],
+ cast:[{name:'Celine',role:'Director',reg:'formal',loc:null,traits:['sharp','restless'],goal:'make it real',secret:'she is improvising'}],
+ locs:[{n:'the Catacombs site',d:['Cut stone, cable runs, a smell of wet lime.','Somebody has chalked a floor plan that is wrong.','A chalk stub rolls under a pallet.']}],
+ open:'Celine has drawn an org chart on a wall in chalk and is standing back from it like a painter.',
+ beats:[{w:3,t:'A recruit fails vetting and Celine wants to keep her anyway.'},{w:2,t:'The first operation goes right for the wrong reasons.'}]}
+];
+
+let ST=null,VIEW='library',TAB='Memory';
+let SAVES=LS.get('saves',[]);
+const app=$('#app');
+function applyPrefs(){app.dataset.theme=PREFS.theme;app.style.setProperty('--fs',PREFS.fs+'px');app.style.setProperty('--body',PREFS.body==='sans'?'var(--sans)':'var(--serif)');}
+function show(v){VIEW=v;['viewLibrary','viewGame'].forEach(id=>$('#'+id).classList.toggle('on',id==='view'+cap(v)));$('#topTitle').textContent=v==='library'?'Select game':(ST?ST.title:'Game');}
+function openRail(){$('#rail').classList.add('on');$('#railScrim').classList.add('on');}
+function closeRail(){$('#rail').classList.remove('on');$('#railScrim').classList.remove('on');}
+
+const FAMILY=[
+ {n:'Marcus W.',a:28,rel:'cousin, paternal',note:'Former SEAL. Runs private security in Austin. Suspects the agriculture story is a front and says nothing.',risk:0},
+ {n:'Flora W.',a:24,rel:'cousin, paternal',note:'Manhattan DA. Fiercely ethical. The biggest legal threat to the MIB if she ever pulls the thread.',risk:2},
+ {n:'Julian W.',a:21,rel:'cousin, paternal',note:'Miami. Now funded, now loud. Knows the city and half its promoters.',risk:1},
+ {n:'Sarah V.',a:30,rel:'cousin, maternal',note:'Architect in Seattle. Disconnected. Remembers you as the quiet kid at Thanksgiving.',risk:0},
+ {n:'Leo V.',a:19,rel:'cousin, maternal',note:'Yale. Plays THA BRONX 2 as V-Stealth. Followed your convoy and has no idea.',risk:0},
+ {n:'Daisy',a:0,rel:'at the ranch',note:'Asleep when you left. Has not been told where you are.',risk:0}];
+const ASSETS=[
+ {n:'Project Icarus',s:'412M/hr'},{n:'Project Leviathan',s:'hull 34%'},
+ {n:'The Trench, Azores',s:'excavation 61%'},{n:'Ghost-Wraith squadron',s:'6 airframe'},
+ {n:'MIB divisions',s:'11 staff'},{n:'AIR 1 / H1',s:'Le Bourget'},
+ {n:'San Augustine ranch',s:'quiet'}];
+const HOLDINGS=[
+ {n:'San Augustine ranch, TX',v:412000000,note:'14,000 acres, staffed, the only address that is yours'},
+ {n:'Echo Brickell, Miami',v:9400000,note:'Julian, under a shell company'},
+ {n:'Azores ridge lease',v:61000000,note:'The Trench site, 99 years'},
+ {n:'Les Grands Appartements, Paris',v:0,note:'nightly, 41,000'}];
+const PRESS=['Odile Farrant, Le Monde','Wire services, unnamed','A Paris photo agency','A finance desk in London'];
+const MARKET=['iridium','gold','freight','insurance'];
+
+function dt(){return new Date(ST.w.min*60000);}
+function hhmm(){const d=dt();return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');}
+function hour(){return dt().getUTCHours();}
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dateStr(){const d=dt();return DAYS[d.getUTCDay()]+', '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear();}
+function stamp(){return DAYS[dt().getUTCDay()].slice(0,3)+' '+dt().getUTCDate()+' '+hhmm();}
+
+function weatherTick(){ST.w.temp=clamp(ST.w.temp+RI(-2,2),-3,26);ST.w.rain=CH(.35)?clamp(ST.w.rain+RI(1,2),0,4):Math.max(0,ST.w.rain-1);}
+function weatherLine(){const t=ST.w.temp;let s=ST.w.rain>2?pick(['Rain steady and cold','Rain in sheets against the glass','A hard rain that means it'],'w'):ST.w.rain>0?pick(['A thin drizzle that does not stop','Damp air that clings','Spitting rain'],'w'):t<4?pick(['Clear and bitter','A hard white sky','Cold with no cloud in it'],'w'):pick(['Low grey cloud','A flat overcast','Bright with no warmth','Cloud moving fast over sun'],'w');if(t<3)s+=', frost on the cobbles';return s;}
+
+function marketTick(){MARKET.forEach(k=>{ST.w.mkt[k]=clamp((ST.w.mkt[k]||100)+RI(-3,3),60,190);});ST.w.iridium=ST.w.mkt.iridium;}
+function reservesTick(){const base=(500+(ST.w.iridium-100))*1e6;const eff=base*(ST.w.drones/12);const y=Math.round(eff*RI(90,115)/100);ST.reserves+=y;ST.p.balance+=y*0.4;ST.w.yields.unshift({t:hhmm(),v:y});if(ST.w.yields.length>24)ST.w.yields.length=24;}
+const NEWS_GEN=['Iridium spot price ','Metro line 4 suspended after a signal failure','Two dead in a Marseille warehouse fire','Gold holds above $2,400','Rumours of a new sovereign fund in the Azores','Paris transport strike ballot opens','A private jet registry in Delaware is audited','The Crillon raises its overnight rate again','A bakery on the rue Royale closes after forty years','Ferry cancellations pile up on the Channel','A cyclist is taken to hospital at the Bastille'];
+function newsTick(){if(!CH(.3))return;let t=R(NEWS_GEN);if(t==='Iridium spot price ')t+=(ST.w.iridium>100?'up ':'down ')+Math.abs(ST.w.iridium-100)+'% on thin volume';ST.w.news.unshift(t);if(ST.w.news.length>30)ST.w.news.length=30;}
+
+function mark(txt,kind){ST.timeline.push({t:ST.turn,txt,kind:kind||'event',stamp:stamp()});if(ST.timeline.length>80)ST.timeline.shift();}
+function recent(n){return ST.timeline.slice(-(n||4));}
+function callback(){const r=recent(5);if(!r.length)return '';const e=R(r);return R(['That was the second time the question of '+e.txt.toLowerCase()+' had come up today.','It came on top of '+e.txt.toLowerCase()+', which nobody had dealt with.','None of it sat well next to '+e.txt.toLowerCase()+'.','You were still carrying '+e.txt.toLowerCase()+' from earlier.']);}
+
+const SOLON_HUM=['I have taken the liberty of ordering you a second coffee. The first one is going cold out of spite.','Statistically, sir, you are the only man alive who can afford this room and still checks the minibar price.','Your calendar is empty. Your inbox is not. One of those is a lie.','I have run the numbers on today. They are rude.','You have more money than the bank and you are eating toast.','The press pool has three photographers and one idea between them.','I could describe the view, but you are standing in front of it.'];
+const SOLON_NEU=['Summary is on the glass.','The Hague filing has a docket number.','Celine is awake and working.','Leviathan hull lay is at thirty-four percent.','No new movement on the Lombard proxies.','Two contracts are waiting on you.','Iridium is steady. Boring, but steady.'];
+const SOLON_WARN=['Sir, the mesh is showing a gap on the western approach.','There is a car in the courtyard that has not moved in nine minutes.','You have a legal instrument with your name on it in two jurisdictions.','Flora has requested the family trust documents.','Odile Farrant has filed a photograph request with the hotel.','A contract deadline passes tonight.'];
+function solonLine(k){const p=k==='hum'?SOLON_HUM:k==='warn'?SOLON_WARN:SOLON_NEU;return pick(p,'s');}
+function solonWrap(t){return '<span class="tag">Solon</span>'+t;}
+
+function solonAnswer(q,subj){
+  const l=q.toLowerCase();
+  if(/bidet/.test(l)) return 'A bidet is a low basin you straddle to wash, sir. The French consider it a courtesy. Julian has been treating his like a puzzle box and losing.';
+  if(/reserve|yield|icarus|money|balance|rich|toast/.test(l)){const y=ST.w.yields[0]?ST.w.yields[0].v:0;return 'Reserves '+big(ST.reserves)+', liquid '+big(ST.p.balance)+'. Last hour yielded '+big(y)+' across '+ST.w.drones+' frames. Iridium index '+ST.w.iridium+'. You asked, so you get the number, and you will not enjoy it.';}
+  if(/press|journalist|farrant|photo|paper/.test(l)) return 'Press heat '+Math.round(ST.w.pressHeat)+' of ten. Odile Farrant has a room request in and a book contract out. She is not going to tire of you.';
+  if(/legal|hague|court|lawyer|docket|tribunal/.test(l)) return 'The Hague docket is live. Deadline in '+ST.w.legalDays+' turns. Chastain says the reply brief is the only thing standing between the claim and discovery.';
+  if(/staff|morale|team|brixton|kai/.test(l)){const s=ST.w.staff.slice().sort((a,b)=>a.morale-b.morale)[0];return 'Lowest morale is '+s.name+' at '+s.morale+'. Nobody has resigned. Nobody has said anything either, which is its own signal.';}
+  if(/contract|pending|decide|sign/.test(l)){if(!ST.w.contracts.length)return 'Nothing pending. For once.';return ST.w.contracts.map(c=>c.t+', '+c.c+', '+c.h+' hours left').join('; ')+'. They will not wait.';}
+  if(/lombard|heat|threat/.test(l)) return 'Lombard heat '+Math.round(ST.w.heat)+' of ten. They are patient and they are filing, which is worse than loud.';
+  if(/celine|rosa|volkov|catacomb/.test(l)) return 'Celine has Rosa in the Catacombs and a transcript half-written. Rosa asked for a lawyer by name and will not say how she knows him.';
+  if(/julian|cousin|miami/.test(l)) return 'Julian is in the lobby. He has been in twice and turned round both times.';
+  if(/daisy|ranch|texas/.test(l)) return 'The ranch is quiet. Daisy has not been told where you are, which is a decision you keep not making.';
+  if(/time|day|date/.test(l)) return 'It is '+hhmm()+', '+dateStr()+'. '+cap(weatherLine())+'.';
+  if(/what can you|help|options|anything/.test(l)) return 'I can give you reserves, the docket, the press, staff morale, open contracts, Lombard, the family, or the time. Pick one and I will be precise.';
+  const tl=recent(1)[0];
+  return 'On '+subj+': '+(tl?'the last thing that touched it was '+tl.txt.toLowerCase()+', at '+tl.stamp+'. ':'nothing on the glass yet. ')+'Say the word and I will pull the file.';
+}
+
+function hereCast(){return ST.cast.filter(c=>!c.loc||c.loc===ST.loc);}
+function pickNpc(){const h=hereCast().filter(c=>c.role!=='AI');return h.length?R(h):null;}
+function byName(text){const l=text.toLowerCase();return ST.cast.find(c=>c.role!=='AI'&&(l.includes(c.name.toLowerCase())||l.includes(c.name.split(' ')[0].toLowerCase())))||null;}
+const VOICE={formal:['"Understood."','"Give me ten minutes."','"That is workable."','"Say it again, slower."'],street:['"Bet."','"Say less."','"Man, say that again?"','"I hear you."'],blunt:['"Right."','"Fine by me."','"On it."','"That it?"'],posh:['"How lovely."','"Mm. Yes."','"Quite."','"God. Alright."']};
+const BODY=['folds their arms','does not look up straight away','takes a breath before answering','sets down what they were holding','steps half a pace back','nods once, slowly','looks at the door and back at you'];
+const PUSH=[['"Not yet."','"That is not the whole picture."','"You are moving too fast."'],['"What is it costing me?"','"Fine, but I want something."'],['"I already started."','"Funny, I had the same idea."']];
+const MISTAKE=['...I think.','Do not quote me.','Could be I have that wrong.'];
+const SUBJ={cold:{open:['"{s}? You already know what I think."','"{s} is not the thing you should be worried about."','"We have been over {s}."'],push:['"{s}. Fine. Later."','"Ask me about {s} when you have decided something."','"You want an answer on {s} now?"'],warm:['"{s}. Alright, I will say this once."','"On {s} — I have been waiting for you to ask."']},
+ working:{open:['"{s}. Right."','"You mean {s}."','"{s}, then."'],push:['"{s}? Give me a reason."','"On {s}, I want something first."','"{s} is not free."'],warm:['"{s}. Go on."','"I can talk about {s}."']},
+ open:{open:['"{s} — yes, I have been thinking about that."','"On {s}, honestly? Yes."','"{s}. I am glad you asked."'],push:['"{s}, but hear me out first."','"Only if we do it properly."','"{s} — with one condition."'],warm:['"{s}. Whatever you need on it."','"Say the word on {s}."']}};
+function attitude(n){return n.trust<=-2?'cold':n.trust>=3?'open':'working';}
+function npcReply(n,subj){
+  if(subj&&subj.length>1){
+    const a=attitude(n),band=n.trust<=-2?'push':CH(.4)?'push':CH(.5)?'warm':'open';
+    return R(SUBJ[a][band]).replace('{s}',subj)+(CH(.18)?' '+R(MISTAKE):'');
+  }
+  return R(VOICE[n.reg]||VOICE.formal);
+}
+
+function roll(mod,dc){let r=RI(1,20);if(PREFS.karmic&&ST.lastRoll&&ST.lastRoll<=4&&r<=4)r=Math.max(r,RI(5,8));ST.lastRoll=r;const total=r+mod;let band=total>=dc+6?'crit':total>dc?'ok':total>=dc-5?'partial':'fail';if(r===20)band='crit';if(r===1)band='fail';return {r,total,band,mod,dc};}
+
+const NAME_RE=/^(hey\s+)?(solon|celine|julian|kai|brixton|odile|rosa|reyes|dr\.?\s*reyes)[,\s]+/i;
+const VERB_RE=/^(please\s+)?(can you|could you|would you|will you|say|tell|ask|call|ring|phone|dial|text|radio|brief|remind|instruct|order)\s+/i;
+const PREP_RE=/^(to|with|about|on|at|for|into|from)\s+/i;
+const FILL_RE=/^(ok(ay)?|alright|so|well|right|now|and|just|then)[,\s]+/i;
+const QW_RE=/^(what (the hell|on earth|the fuck)?\s*is|what's|whats|what are|who is|who's|where is|where's|how do i|how does|how do you|why is|why did|why are)\s*/i;
+function subject(t){
+  let s=' '+t.trim()+' ';
+  s=s.replace(/\s+/g,' ').trim();
+  for(let i=0;i<5;i++){
+    const b=s;
+    s=s.replace(NAME_RE,'').replace(VERB_RE,'').replace(PREP_RE,'').replace(FILL_RE,'').replace(QW_RE,'');
+    s=s.replace(/^(the|a|an)\s+/i,'');
+    s=s.replace(/[?!.,]+$/,'').trim();
+    if(s===b)break;
+  }
+  if(s.length>58)s=s.slice(0,58).replace(/\s\S*$/,'');
+  return s;
+}
+function parse(t){
+  const l=t.toLowerCase().trim(), s=' '+l+' ';
+  if(/^(solon|hey solon|solon,)/.test(l))return 'solon';
+  if(/\bsolon\b/.test(l)&&/\?/.test(l))return 'solon';
+  if(/(^|\s)(call|ring|dial|phone)\b/.test(s))return 'call';
+  if(/(^|\s)(sign|approve|authorise|fund|release|greenlight)\b/.test(s))return 'sign';
+  if(/(^|\s)(go|fly|drive|walk|head|move|travel|leave|land|take me)\b/.test(s))return 'move';
+  if(/(^|\s)(look|check|read|examine|review|study|inspect|pull up|open)\b/.test(s))return 'check';
+  if(/(^|\s)(meet|greet|see|visit|sit with)\b/.test(s))return 'meet';
+  if(/(^|\s)(wait|rest|sleep|think|smoke|drink|eat|sit)\b/.test(s))return 'wait';
+  if(/(^|\s)(say|tell|ask|text|radio|order|instruct|brief|remind)\b/.test(s))return 'ask';
+  if(/^(what|who|where|when|why|how|is|are|do|does|did|can|could)\b/.test(l))return 'ask';
+  if(/\?$/.test(l))return 'ask';
+  return 'act';
+}
+const STAT={solon:'wits',ask:'charm',call:'charm',sign:'wits',move:'nerve',check:'wits',meet:'charm',wait:'wits',act:'wits'};
+
+function addNarr(text){
+  const m=el('div','msg narr');
+  text.split('\n\n').forEach((p,i)=>{const q=el('p');q.innerHTML=p;if(i===0)q.classList.add('lead');m.appendChild(q);});
+  m.appendChild(el('div','tools2','<button class="mini" data-retry="1">try again</button>'));
+  $('#story').appendChild(m);ST.log.push({r:'n',t:text});
+}
+function addPlayer(t){$('#story').appendChild(el('div','msg player','<span class="who">You</span>'+esc(t)));ST.log.push({r:'p',t});}
+function addBeat(t){$('#story').appendChild(el('div','msg beat',t));ST.log.push({r:'b',t});}
+function addSolon(t){$('#story').appendChild(el('div','msg solon',t));ST.log.push({r:'s',t});}
+function addPlate(l,s){const g=['a1','a2','a3','a4','a5','a6','a7','a8'];$('#story').appendChild(el('div','plate '+g[s%8],esc(l)));ST.plates=(ST.plates||0)+1;}
+function scrollEnd(){const w=$('#storywrap');w.scrollTop=w.scrollHeight;}
+function renderLog(){
+  const st=$('#story');st.innerHTML='';
+  ST.log.forEach(l=>{
+    if(l.r==='p')st.appendChild(el('div','msg player','<span class="who">You</span>'+esc(l.t)));
+    else if(l.r==='b')st.appendChild(el('div','msg beat',l.t));
+    else if(l.r==='s')st.appendChild(el('div','msg solon',l.t));
+    else{const m=el('div','msg narr');l.t.split('\n\n').forEach((p,i)=>{const q=el('p');q.innerHTML=p;if(i===0)q.classList.add('lead');m.appendChild(q);});m.appendChild(el('div','tools2','<button class="mini" data-retry="1">try again</button>'));st.appendChild(m);}
+  });
+}
+
+function fireBeat(){
+  const pool=ST.beats.filter(b=>!ST.flags['b_'+b.t]);
+  if(!pool.length)return false;
+  const bag=[];pool.forEach(b=>{for(let i=0;i<(b.w||1);i++)bag.push(b);});
+  const b=R(bag);ST.flags['b_'+b.t]=1;
+  addBeat('✦ '+b.t);mark(b.t,'beat');
+  ST.tension=clamp(ST.tension+1,0,10);
+  return true;
+}
+function organic(){
+  const k=R(['staff','press','legal','market','drone','contract','local']);
+  if(k==='staff'){const s=R(ST.w.staff);s.morale=clamp(s.morale-RI(2,8),0,100);if(s.morale<30){const t=s.name+' is showing the strain. Not in a report — in the way they answer the radio.';addBeat(t);mark(t,'staff');}}
+  if(k==='press'){ST.w.pressHeat=clamp(ST.w.pressHeat+RI(1,3),0,10);}
+  if(k==='legal'){ST.w.legalDays--;if(ST.w.legalDays<=0){ST.w.legalDays=RI(6,12);const t='A filing deadline in The Hague passes unanswered. The tribunal notes it.';addBeat(t);mark(t,'legal');}}
+  if(k==='market'){const m=R(MARKET);ST.w.mkt[m]=clamp(ST.w.mkt[m]+RI(-8,8),60,190);if(m==='iridium')ST.w.iridium=ST.w.mkt.iridium;}
+  if(k==='drone'){if(CH(.5)&&ST.w.drones>6){ST.w.drones--;const t='A frame is written off over Anomaly 7. Fleet down to '+ST.w.drones+'.';addBeat(t);mark(t,'drone');}}
+  if(k==='contract'){ST.w.contracts.push(newContract());}
+  if(k==='local'){const t=R(['A delivery lorry blocks the rue Royale for forty minutes.','The Crillon lifts both go down at once and the lobby fills with cross people.','A busker sets up under the arcade and is moved on twice.']);addBeat(t);mark(t,'local');}
+}
+const CONTRACT_TXT=[
+ {t:'Approve the Leviathan hull alloy change',c:'cost $41M, saves six weeks'},
+ {t:'Sign the Azores concrete supply',c:'cost $12M, sole-sourced'},
+ {t:'Authorise a second Wraith crew',c:'cost $9M a year'},
+ {t:'Match the Marseille fixer rate',c:'cost $2M a year, keeps the market'},
+ {t:'Settle the Zurich box',c:'cost $30M, closes a thread'},
+ {t:'Buy out the Paris photo agency',c:'cost $6M, kills the pictures'},
+ {t:'Approve the Hague reply brief',c:'cost $1.4M, holds the claim'},
+ {t:'Fund a ranch staff increase',c:'cost $400k a year'}];
+function newContract(){const c=R(CONTRACT_TXT);return {t:c.t,c:c.c,h:RI(3,7)};}
+
+const ACT={crit:['It goes better than you had any right to expect.','It works, and cleanly, which is rare.'],ok:['It lands.','That works.','It goes roughly to plan.','It does what you wanted.'],partial:['Part of it works.','It half-works and you both know it.','It works until it does not.'],fail:['It does not go the way you pictured.','It fails, plainly.','Nothing about it cooperates.']};
+const CHECK={crit:['You find more than you were looking for.'],ok:['You read it twice and understand it once.'],partial:['You get the shape of it, not the detail.'],fail:['The detail you want is not where it should be, and the not-finding takes time.']};
+const SIGN={crit:['It clears before you finish the sentence.'],ok:['It clears.'],partial:['It clears slower than it should. Somebody will ask later.'],fail:['The signature holds but the money does not move. A compliance flag, somewhere, blinking.']};
+const MOVE={crit:['You get there ahead of time and unnoticed.'],ok:['You get there.'],partial:['You get there by a worse route than the obvious one.'],fail:['The car is not where it should be and the delay costs you twenty minutes.']};
+const WAIT=['You let it run. It runs.','You sit with it and let the clock do the work.','Nothing comes at you, which is its own kind of information.','You wait, and the waiting is not restful.'];
+function texture(loc){const l=ST.locs.find(x=>x.n===loc)||ST.locs[0];return pick(l.d,'loc_'+l.n);}
+
+function send(){
+  const box=$('#input'),t=box.value.trim();
+  if(!t||!ST)return;
+  box.value='';box.style.height='auto';
+  addPlayer(t);resolve(t,parse(t));ST.turn++;
+  quick();persist();scrollEnd();statusBar();
+}
+
+function resolve(text,intent){
+  const out=[];const locName=ST.loc;const subj=subject(text);
+  const named=byName(text);
+  const solonTarget = intent==='solon' || /^solon\b/i.test(text.trim());
+  const npcHere = pickNpc();
+  const target = named || (solonTarget?null:npcHere);
+
+  const goSolon = solonTarget || (!named && !npcHere && (intent==='ask'||intent==='check'));
+  if(goSolon){
+    out.push(subj?('You put it to Solon: "'+esc(subj)+'".'):'You say it out loud, into a room built for exactly this.');
+    addNarr(out.join('\n\n'));
+    addSolon(solonWrap(solonAnswer(text,subj||'that')));
+    ST.lastSpeaker='Solon';
+    if(CH(.6))addNarr(texture(locName));
+    mark('Asked Solon about '+((subj||'the situation')).toLowerCase()+'.','ask');
+    advance(RI(1,4));ST.lastTurn={text,intent};return;
+  }
+
+  const mod=ST.attrs[STAT[intent]]-3;
+  const res=roll(mod,10+Math.floor(ST.tension/3));
+
+  if(intent==='ask'||intent==='call'||intent==='meet'){
+    const who = target || (intent==='call'?R(ST.cast.filter(c=>c.role!=='AI')):null);
+    if(who){
+      if(intent==='call') out.push('You get '+who.name.split(' ')[0]+' on the second ring.');
+      else out.push('You put it to '+who.name.split(' ')[0]+(subj?': "'+esc(subj)+'".':'.'));
+      out.push('<span class="npcName">'+esc(who.name)+'</span> '+R(BODY)+'. <span class="say">'+npcReply(who,subj)+'</span>');
+      if(res.band==='crit'){who.trust=clamp(who.trust+1,-5,10);out.push('They give you more than the question asked for.');}
+      else if(res.band==='ok'){who.trust=clamp(who.trust+0.5,-5,10);}
+      else if(res.band==='fail'){who.trust=clamp(who.trust-1,-5,10);out.push('It does not go well. They answer the next question instead of this one.');}
+      ST.lastSpeaker=who.name;
+      mark('Talked to '+who.name+(subj?' about '+subj.toLowerCase():'')+'.','talk');
+      out.push(texture(locName));
+    } else {
+      out.push('You say it out loud, and there is nobody close enough to have heard it.');
+      out.push(texture(locName));
+      if(CH(.5)){const arr=R(ST.cast.filter(c=>c.role!=='AI'));arr.loc=ST.loc;out.push(arr.name.split(' ')[0]+' comes in before you have decided whether to say it again.');mark(arr.name+' arrived in '+locName+'.','move');}
+    }
+  } else if(intent==='move'){
+    const t=ST.locs.find(l=>text.toLowerCase().includes(l.n.toLowerCase().replace(/^the /,'')));
+    const dest=t||R(ST.locs.filter(l=>l.n!==ST.loc))||ST.locs[0];
+    out.push(R(MOVE[res.band]));
+    if(res.band!=='fail'){ST.loc=dest.n;out.push(texture(dest.n));mark('Went to '+dest.n+'.','move');}
+    else out.push(texture(locName));
+  } else if(intent==='sign'){
+    out.push(R(SIGN[res.band]));
+    if(ST.w.contracts.length&&res.band!=='fail'){
+      const c=ST.w.contracts.shift();
+      out.push('You sign off on '+c.t+'. '+cap(c.c)+'.');
+      mark('Signed: '+c.t+'.','sign');
+      if(CH(.5))ST.w.staff.forEach(s=>s.morale=clamp(s.morale+2,0,100));
+    } else if(ST.w.contracts.length){
+      out.push('The contract is still on the desk: '+ST.w.contracts[0].t+'.');
+    }
+    out.push(texture(locName));
+  } else if(intent==='check'){
+    out.push(R(CHECK[res.band]));
+    out.push(texture(locName));
+    if(subj)out.push('You go through '+esc(subj)+' carefully and find nothing you did not already suspect.');
+  } else if(intent==='wait'){
+    out.push(R(WAIT));
+    out.push(texture(locName));
+  } else {
+    out.push(R(ACT[res.band]));
+    if(subj)out.push('You do it with '+esc(subj)+' in mind, and it shows.');
+    out.push(texture(locName));
+  }
+
+  const calm=ST.turn<=2;
+  if(!calm&&CH(clamp(.26+ST.tension*.03,0,.55))) fireBeat();
+  else if(!calm&&CH(.3)) organic();
+  if(!calm&&CH(.35)){const cb=callback();if(cb)out.push(cb);}
+
+  addNarr(out.join('\n\n'));
+  if(ST.turn%3===0)addSolon(solonWrap(solonLine(CH(.5)?'hum':'neu')));
+  if(ST.illustrate&&ST.turn%2===0) addPlate(ST.loc,ST.turn);
+
+  mark((subj?cap(subj)+' — ':'')+R(['handled.','handled badly.','left open.','done.']),'act');
+  ST.tension=clamp(ST.tension+(res.band==='fail'?.5:-.25),0,10);
+  ST.lastTurn={text,intent};
+  advance(RI(4,16));
+}
+
+function advance(mins){
+  const before=hour();
+  ST.w.min+=mins;
+  for(let h=before;h!==hour();h=(h+1)%24){reservesTick();marketTick();}
+  weatherTick();newsTick();
+  if(ST.turn%5===0){const h=hour();ST.p.condition=h<9?'running on nothing':h<13?'fine':h<19?'tired':'wired';}
+  if(CH(.18))ST.w.notif.unshift(R(['Celine: call me when you can','Julian: bru','Kai: need five minutes','Bank: transfer cleared','Unknown number: 2 missed calls','Odile Farrant: one question, off the record','Ada Reyes: yield curve']));
+  ST.w.contracts.forEach(c=>c.h--);
+  ST.w.contracts.filter(c=>c.h<=0).forEach(c=>{
+    ST.w.contracts.splice(ST.w.contracts.indexOf(c),1);
+    const t='Contract expired without a call: '+c.t+'. It resolves itself, badly.';
+    addBeat(t);mark(t,'sign');
+  });
+  if(CH(.06))ST.w.mesh=!ST.w.mesh;
+}
+
+function quick(){
+  const q=$('#quick');q.innerHTML='';
+  const add=(l,v)=>{const b=el('button','qb',esc(l));b.onclick=()=>{$('#input').value=v;send();};q.appendChild(b);};
+  const npc=pickNpc();
+  if(npc)add('Ask '+npc.name.split(' ')[0],'Ask '+npc.name.split(' ')[0]+' what they make of all this.');
+  else add('Ask Solon','Solon, what is the state of play?');
+  if(ST.w.contracts.length)add('Sign the contracts','Sign off the pending contracts.');
+  const d=R(ST.locs.filter(l=>l.n!==ST.loc));if(d)add('Go to '+d.n,'Head to '+d.n+'.');
+  add('Wait it out','Wait and see what happens.');
+}
+
+function statusBar(){
+  const b=$('#statusbar');b.innerHTML='';
+  const add=(cls,l,v)=>{b.appendChild(el('div','sb '+cls,'<span class="dot"></span>'+l+(v!=null?' <b>'+v+'</b>':'')));};
+  add('',dateStr()+' '+hhmm());
+  add('',weatherLine().split(',')[0]);
+  add('','balance',big(ST.p.balance));
+  add('','reserves',big(ST.reserves));
+  add(ST.w.heat>5?'warn':'','Lombard',Math.round(ST.w.heat)+'/10');
+  add(ST.w.pressHeat>5?'warn':'','press',Math.round(ST.w.pressHeat)+'/10');
+  if(ST.w.contracts.length)add('warn','open',ST.w.contracts.length);
+  add(ST.w.mesh?'':'warn','mesh',ST.w.mesh?'up':'gap');
+}
+
+function newRun(g){
+  const cast=g.cast.map(c=>Object.assign({},c,{trust:0}));
+  ST={sid:'s'+Date.now().toString(36),gameId:g.id,title:g.title,turn:1,tension:0,
+   loc:g.locs[0].n,locs:g.locs,cast,beats:g.beats,flags:{},used:{},log:[],lastRoll:0,lastTurn:null,lastSpeaker:null,
+   attrs:{body:3,wits:4,charm:4,nerve:3},plates:0,illustrate:false,notes:'',
+   timeline:[],memInstr:'Keep entries short: who, what changed, what is owed.',
+   cards:(g.cards||[]).map(c=>({t:c.t,b:c.b})),features:new Set(),
+   reserves:309046000000000,p:{balance:1546848390000,condition:'rested'},
+   w:{min:Date.UTC(2027,3,5,9,15)/60000,temp:9,rain:1,heat:3,mesh:true,pressHeat:2,legalDays:7,drones:12,iridium:100,
+      yields:[],news:[],notif:['Celine: transcript, unredacted, call me'],
+      mkt:{iridium:100,gold:100,freight:100,insurance:100},
+      contracts:[newContract()],
+      staff:[{name:'Brixton',role:'ops chief',morale:74},{name:'Kai',role:'fixer',morale:66},{name:'Celine',role:'Director',morale:81},{name:'Ada Reyes',role:'Icarus lead',morale:58},{name:'M. Chastain',role:'counsel',morale:70},{name:'Sgt. Iwu',role:'close protection',morale:77}],
+      holdings:HOLDINGS.map(h=>Object.assign({},h)),
+      fam:FAMILY.map(f=>Object.assign({},f)),assets:ASSETS.map(a=>Object.assign({},a))}};
+  show('game');$('#story').innerHTML='';statusBar();addNarr(g.open);
+  mark('Story opens in '+g.locs[0].n+'.','open');
+  quick();persist();scrollEnd();
+}
+
+function card(g){const c=el('div','card');c.innerHTML='<div class="art '+g.art+'"><div class="mono">'+esc(g.mono)+'</div></div><div class="cbody"><div class="ct"><span class="d">◈</span>'+esc(g.title)+'</div><div class="cb">'+esc(g.blurb)+'</div><div class="cf"><span>▷ '+(g.plays||0)+'</span><span>★ '+g.rating+' / 10</span></div></div>';c.onclick=()=>newRun(g);return c;}
+const SHELVES=[['Recently played',[GAMES[0],GAMES[1]]],['Most active',[GAMES[0],GAMES[2],GAMES[1]]],['Trending',[GAMES[2],GAMES[0]]]];
+function renderLib(){const s=$('#shelves');s.innerHTML='';SHELVES.forEach(([n,l])=>{s.appendChild(el('div','shelfHead','<i></i><span>'+n+'</span><i></i>'));const w=el('div','cards');l.forEach(g=>w.appendChild(card(g)));s.appendChild(w);});}
+function renderYours(){const y=$('#yours');y.innerHTML='';if(!SAVES.length){y.appendChild(el('div','empty','Nothing yet.'));return;}SAVES.slice().reverse().forEach(s=>{const r=el('div','yr','<div class="gIco">◈</div><div style="min-width:0"><div class="yt">'+esc(s.title)+'</div><div class="ys">Turn '+(s.turn||1)+'</div></div>');r.onclick=()=>{loadSave(s.sid);closeRail();};y.appendChild(r);});}
+
+const TABS=['Memory','Timeline','Prompt','Notes','Dossier','World','Staff','Settings'];
+function openMenu(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');renderMenu();}
+function closeMenu(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');}
+function renderMenu(){
+  const t=$('#drawerTabs');t.innerHTML='';
+  TABS.forEach(x=>{const b=el('button','dtab'+(TAB===x?' on':''),x);b.onclick=()=>{TAB=x;renderMenu();};t.appendChild(b);});
+  const b=$('#drawerBody');b.innerHTML='';
+  if(!ST){b.appendChild(el('div','empty','No game open.'));return;}
+  ({'Memory':menuMemory,'Timeline':menuTimeline,'Prompt':menuPrompt,'Notes':menuNotes,'Dossier':menuDossier,'World':menuWorld,'Staff':menuStaff,'Settings':menuSettings})[TAB](b);
+}
+function menuMemory(b){
+  b.appendChild(el('div','secH','Playthrough'));
+  b.appendChild(el('div','row2','<span>Messages sent</span><span>'+ST.turn+'</span>'));
+  b.appendChild(el('div','row2','<span>Timeline entries</span><span>'+ST.timeline.length+'</span>'));
+  b.appendChild(el('div','row2','<span>Images made</span><span>'+(ST.plates||0)+'</span>'));
+  b.appendChild(el('div','secH','Last entries'));
+  if(!ST.timeline.length)b.appendChild(el('div','empty','Nothing yet.'));
+  recent(6).reverse().forEach(e=>b.appendChild(el('div','tlRow','<b>'+esc(e.stamp)+'</b><span>'+esc(e.txt)+'</span>')));
+  b.appendChild(el('div','secH','Memory instructions'));
+  const mi=el('textarea','tx');mi.rows=3;mi.value=ST.memInstr;mi.onchange=()=>ST.memInstr=mi.value;b.appendChild(mi);
+}
+function menuTimeline(b){
+  b.appendChild(el('div','empty','The story cannot contradict this. Edit anything it got wrong.'));
+  if(!ST.timeline.length)b.appendChild(el('div','empty','Nothing yet.'));
+  ST.timeline.slice().reverse().forEach(e=>{
+    const r=el('div','tlRow','<b>'+esc(e.stamp)+'</b>');
+    const inp=el('input');inp.value=e.txt;inp.onchange=()=>{e.txt=inp.value;};
+    r.appendChild(inp);b.appendChild(r);
+  });
+}
+function menuPrompt(b){
+  b.innerHTML='<div class="seg" style="margin-bottom:10px"><button id="pT" class="on">Text</button><button id="pC">Cards</button></div><div id="pBody"></div>';
+  const body=$('#pBody');
+  const tv=()=>{body.innerHTML='';ST.cards.forEach(c=>body.appendChild(el('div','tlItem','<b>'+esc(c.t)+'</b><br>'+esc(c.b))));};
+  const cv=()=>{
+    body.innerHTML='';
+    ST.cards.forEach(c=>{
+      const w=el('div','card2');const h=el('div','card2h','<span>'+esc(c.t)+'</span><span>▾</span>');
+      const bd=el('div','card2b hidden',esc(c.b));h.onclick=()=>bd.classList.toggle('hidden');
+      w.appendChild(h);w.appendChild(bd);body.appendChild(w);
+    });
+    const a=el('button','opt','Add card');
+    a.onclick=()=>{const t=prompt('Card title');if(!t)return;const d=prompt('Card text');if(!d)return;ST.cards.push({t,b:d});renderMenu();};
+    body.appendChild(a);
+  };
+  $('#pT').onclick=()=>{$('#pT').classList.add('on');$('#pC').classList.remove('on');tv();};
+  $('#pC').onclick=()=>{$('#pC').classList.add('on');$('#pT').classList.remove('on');cv();};
+  tv();
+}
+function menuNotes(b){
+  b.appendChild(el('div','empty','Private. Never sent to the engine.'));
+  const ta=el('textarea','tx');ta.rows=12;ta.value=ST.notes||'';ta.onchange=()=>ST.notes=ta.value;b.appendChild(ta);
+}
+function menuDossier(b){
+  b.appendChild(el('div','hd','The Hidden Architect'));
+  b.appendChild(el('div','row2','<span>Jaitaria "Wood" Warner</span><span>you</span>'));
+  b.appendChild(el('div','row2','<span>Now</span><span>'+dateStr()+' '+hhmm()+'</span>'));
+  b.appendChild(el('div','row2','<span>Location</span><span>'+esc(ST.loc)+'</span>'));
+  b.appendChild(el('div','row2','<span>Condition</span><span>'+esc(ST.p.condition)+'</span>'));
+  b.appendChild(el('div','secH','Standing'));
+  [['Lombard',ST.w.heat],['Press',ST.w.pressHeat]].forEach(([n,v])=>{b.appendChild(el('div','row2','<span>'+n+'</span><span>'+Math.round(v)+'/10</span>'));b.appendChild(el('div','meter'+(v>5?' bad':''),'<i style="width:'+(v*10)+'%"></i>'));});
+  b.appendChild(el('div','secH','Family'));
+  ST.w.fam.forEach(f=>b.appendChild(el('div','tlItem','<b>'+esc(f.n)+'</b> · '+esc(f.rel)+(f.risk?'<span class="badge bad">exposed</span>':'')+'<br>'+esc(f.note))));
+  b.appendChild(el('div','secH','Phone'));
+  ST.w.notif.slice(0,8).forEach(n=>b.appendChild(el('div','tlItem',esc(n))));
+}
+function menuWorld(b){
+  b.appendChild(el('div','hd',dateStr()+' · '+hhmm()));
+  b.appendChild(el('div','tlItem',weatherLine()+', '+ST.w.temp+'°'));
+  MARKET.forEach(k=>{b.appendChild(el('div','row2','<span>'+cap(k)+'</span><span>'+ST.w.mkt[k]+'</span>'));b.appendChild(el('div','meter'+(ST.w.mkt[k]<85?' bad':''),'<i style="width:'+(ST.w.mkt[k]/2)+'%"></i>'));});
+  b.appendChild(el('div','row2','<span>Drones</span><span>'+ST.w.drones+'/12</span>'));
+  b.appendChild(el('div','secH','Wire'));
+  ST.w.news.slice(0,8).forEach(n=>b.appendChild(el('div','tlItem',esc(n))));
+  b.appendChild(el('div','secH','Contracts'));
+  if(!ST.w.contracts.length)b.appendChild(el('div','empty','Nothing waiting.'));
+  ST.w.contracts.forEach(c=>b.appendChild(el('div','tlItem','<b>'+esc(c.t)+'</b><br>'+esc(c.c)+' · '+c.h+'h')));
+}
+function menuStaff(b){
+  ST.w.staff.forEach(s=>{b.appendChild(el('div','row2','<span>'+esc(s.name)+' · '+esc(s.role)+'</span><span>'+s.morale+'</span>'));b.appendChild(el('div','meter'+(s.morale<35?' bad':' ok'),'<i style="width:'+s.morale+'%"></i>'));});
+}
+function menuSettings(b){
+  b.appendChild(el('div','secH','Text size'));
+  const sz=el('div','seg');
+  [17,19,21,23,25].forEach(n=>{const x=el('button',PREFS.fs===n?'on':'',n+'px');x.onclick=()=>{PREFS.fs=n;SAVEP();applyPrefs();renderMenu();};sz.appendChild(x);});
+  b.appendChild(sz);
+  b.appendChild(el('div','secH','Font'));
+  const ft=el('div','seg');
+  [['serif','Serif'],['sans','Sans']].forEach(([k,l])=>{const x=el('button',PREFS.body===k?'on':'',l);x.onclick=()=>{PREFS.body=k;SAVEP();applyPrefs();renderMenu();};ft.appendChild(x);});
+  b.appendChild(ft);
+  b.appendChild(el('div','secH','Theme'));
+  const th=el('div','seg');
+  [['dark','Dark'],['light','Light'],['berry','Berry'],['cherry','Cherry blossom']].forEach(([k,l])=>{const x=el('button',PREFS.theme===k?'on':'',l);x.onclick=()=>{PREFS.theme=k;SAVEP();applyPrefs();renderMenu();};th.appendChild(x);});
+  b.appendChild(th);
+  b.appendChild(el('div','secH','Export'));
+  const e=el('button','opt','Export this story');
+  e.onclick=()=>{const t=ST.log.map(l=>(l.r==='p'?'YOU: ':'')+l.t.replace(/<[^>]+>/g,'')).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='architect.txt';a.click();};
+  b.appendChild(e);
+}
+
+function persist(){if(!ST)return;const snap=Object.assign({},ST,{features:Array.from(ST.features)});const i=SAVES.findIndex(s=>s.sid===ST.sid);if(i>=0)SAVES[i]=snap;else SAVES.push(snap);if(SAVES.length>10)SAVES=SAVES.slice(-10);LS.set('saves',SAVES);renderYours();}
+function loadSave(sid){
+  const s=SAVES.find(x=>x.sid===sid);if(!s)return;
+  ST=Object.assign({},s);ST.used=ST.used||{};ST.features=new Set(s.features||[]);
+  show('game');renderLog();statusBar();quick();scrollEnd();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(t){
+    const a=t.dataset.act;
+    if(a==='openRail')openRail();
+    if(a==='closeRail')closeRail();
+    if(a==='openMenu')openMenu();
+    if(a==='closeMenu')closeMenu();
+    if(a==='closeModal')$('#modal').classList.remove('on');
+    if(a==='newgame'){show('library');renderLib();closeRail();}
+    if(a==='send')send();
+    if(a==='more'){$('#modalTitle').textContent='More';$('#modalBody').innerHTML='<div class="empty">Support · FAQ · Community · Blog</div>';$('#modal').classList.add('on');}
+    if(a==='makeImage'){const d=prompt('Describe the image');if(d){addPlate(d,(ST.plates||0)+1);scrollEnd();}}
+  }
+  const rt=e.target.closest('[data-retry]');
+  if(rt&&ST&&ST.lastTurn){
+    let i=ST.log.length-1;
+    while(i>=0&&ST.log[i].r!=='p')i--;
+    if(i>=0)ST.log.length=i;
+    ST.tension=clamp(ST.tension-.3,0,10);
+    renderLog();resolve(ST.lastTurn.text,ST.lastTurn.intent);scrollEnd();statusBar();
+  }
+});
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+$('#input').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeRail();closeMenu();$('#modal').classList.remove('on');}});
+
+applyPrefs();renderLib();renderYours();show('library');
+})();
+</script>
+</body>
+</html>
